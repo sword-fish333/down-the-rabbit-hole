@@ -1,0 +1,3077 @@
+{
+	"info": {
+		"_postman_id": "694762ed-fd6e-4a9d-9ed8-af58b00a541f",
+		"name": "Down the Rabbit Hole API",
+		"description": "The JSON API behind the Down the Rabbit Hole apps (`/api/v1`). Full reference: `docs/API.md` in the repository.\n\n## Get started\n\n1. Open this collection's **Variables** tab and set `dthToken` to the server's `API_DTH_TOKEN`.\n2. If the API is not at `http://localhost:8000/api/v1`, change `baseUrl`.\n3. Send **Authentication → Register**, or **Log in** if the account already exists. The learner token is saved for you.\n4. Work down the folders in order. Each request's **Docs** tab says what it needs and what it returns.\n\n## Variables\n\n| Variable | Set by | Used for |\n|---|---|---|\n| `baseUrl` | you | The API root, ending in `/api/v1` |\n| `dthToken` | you | The app token, sent as the `Dth-Token` header |\n| `email`, `password` | you (use a test account) | **Register** and **Log in** |\n| `token` | Register, Log in, Sign in with Google | The learner's bearer token |\n| `learnerId` | Register, Log in, Sign in with Google | **Get learner record** |\n| `subjectId` | Open a subject | The Descent, Sharing, Folders and Library requests |\n| `folderId` | Create folder | The Folders requests |\n| `shareToken` | Share subject | **Read shared subject** |\n\nAn environment variable with the same name overrides these, for example a production `baseUrl`.\n\n## Auth\n\n- Every request sends `Dth-Token: {{dthToken}}`. Missing or wrong: `401`. Not set on the server: `503`.\n- The collection's auth is **Bearer Token** `{{token}}`, inherited by every learner request. Public and sign-in requests use **No Auth**.\n- For Romanian answers, add `Accept-Language: ro`. With a learner token, the account's language wins.\n\n## Errors\n\nEvery error is JSON with a translated `message`. Validation errors add `errors`, per field. Branch on the status code, never on the text.\n\n| Status | Meaning |\n|---|---|\n| `401` | Wrong app token, or no valid learner token |\n| `404` | Not found, or not yours |\n| `409` | The subject is complete, or has no open checkpoint |\n| `422` | Invalid input |\n| `429` | Rate limit (see `Retry-After`) or the daily turn limit |\n| `503` | The API is not configured on the server |\n",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Public content",
+			"description": "Needs only the app token (`Dth-Token`). No learner sign-in.",
+			"item": [
+				{
+					"name": "List learning modes",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Dth-Token",
+								"value": "{{dthToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/learning-modes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"learning-modes"
+							]
+						},
+						"description": "The enabled teaching modes, in display order. Use an `id` as `learning_mode_id` in **Open a subject**."
+					},
+					"response": [
+						{
+							"name": "200 OK",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/learning-modes",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"learning-modes"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"data\": [\n    {\n      \"id\": 1,\n      \"slug\": \"socratic\",\n      \"name\": \"Socratic\",\n      \"tagline\": \"Questions before answers.\",\n      \"icon\": \"psychology_alt\",\n      \"accent\": \"wave\",\n      \"is_default\": true\n    },\n    {\n      \"id\": 2,\n      \"slug\": \"visual-explanation\",\n      \"name\": \"Visual explanation\",\n      \"tagline\": \"Diagrams, structure, spatial intuition.\",\n      \"icon\": \"account_tree\",\n      \"accent\": \"sea\",\n      \"is_default\": false\n    },\n    {\n      \"id\": 3,\n      \"slug\": \"exam-preparation\",\n      \"name\": \"Exam preparation\",\n      \"tagline\": \"Precision, terminology, common traps.\",\n      \"icon\": \"fact_check\",\n      \"accent\": \"sand\",\n      \"is_default\": false\n    },\n    {\n      \"id\": 4,\n      \"slug\": \"project-based\",\n      \"name\": \"Project-based\",\n      \"tagline\": \"Build something with each layer.\",\n      \"icon\": \"construction\",\n      \"accent\": \"sand\",\n      \"is_default\": false\n    },\n    {\n      \"id\": 5,\n      \"slug\": \"fast-overview\",\n      \"name\": \"Fast overview\",\n      \"tagline\": \"The shape of the field, quickly.\",\n      \"icon\": \"bolt\",\n      \"accent\": \"clay\",\n      \"is_default\": false\n    },\n    {\n      \"id\": 6,\n      \"slug\": \"deep-technical-descent\",\n      \"name\": \"Deep technical descent\",\n      \"tagline\": \"Mechanisms, edge cases, first principles.\",\n      \"icon\": \"stairs\",\n      \"accent\": \"wave\",\n      \"is_default\": false\n    }\n  ]\n}"
+						},
+						{
+							"name": "401 Wrong app token",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/learning-modes",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"learning-modes"
+									]
+								}
+							},
+							"status": "Unauthorized",
+							"code": 401,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"message\": \"This app isn’t allowed to call the API.\"\n}"
+						},
+						{
+							"name": "503 App token not set on the server",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/learning-modes",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"learning-modes"
+									]
+								}
+							},
+							"status": "Service Unavailable",
+							"code": 503,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"message\": \"That isn’t available right now.\"\n}"
+						}
+					]
+				},
+				{
+					"name": "List methods",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Dth-Token",
+								"value": "{{dthToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/methods",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"methods"
+							]
+						},
+						"description": "The learning methods the product is built on."
+					},
+					"response": [
+						{
+							"name": "200 OK",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/methods",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"methods"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"data\": [\n    {\n      \"slug\": \"sq3r\",\n      \"icon\": \"menu_book\",\n      \"name\": \"SQ3R\",\n      \"summary\": \"Survey, Question, Read, Recite, Review — five steps that turn reading a text into answering it.\"\n    },\n    {\n      \"slug\": \"retrieval-practice\",\n      \"icon\": \"quiz\",\n      \"name\": \"Retrieval practice\",\n      \"summary\": \"Pulling an idea back out of memory instead of putting it in again. The effort of recalling is what makes it hold.\"\n    },\n    {\n      \"slug\": \"spaced-repetition\",\n      \"icon\": \"schedule\",\n      \"name\": \"Spaced practice\",\n      \"summary\": \"The same hours, spread out rather than massed. Forgetting a little in between is the mechanism, not the failure.\"\n    },\n    {\n      \"slug\": \"desirable-difficulties\",\n      \"icon\": \"fitness_center\",\n      \"name\": \"Desirable difficulties\",\n      \"summary\": \"Conditions that slow learning down as it happens and improve what survives. Easy study feels better and works worse.\"\n    },\n    {\n      \"slug\": \"self-explanation\",\n      \"icon\": \"psychology\",\n      \"name\": \"Self-explanation\",\n      \"summary\": \"Saying why to yourself — why this step follows, why that answer is wrong. It exposes the gaps a re-read hides.\"\n    },\n    {\n      \"slug\": \"interleaving\",\n      \"icon\": \"shuffle\",\n      \"name\": \"Interleaving\",\n      \"summary\": \"Mixing related problems instead of drilling one kind at a time, so you have to choose the approach and not just run it.\"\n    },\n    {\n      \"slug\": \"calibration\",\n      \"icon\": \"balance\",\n      \"name\": \"Calibration\",\n      \"summary\": \"Knowing what you know. The gap between how sure you felt and how right you were is trainable — and it is what tells you when to stop studying.\"\n    },\n    {\n      \"slug\": \"learning-by-teaching\",\n      \"icon\": \"record_voice_over\",\n      \"name\": \"Learning by teaching\",\n      \"summary\": \"Explaining an idea in plain words to someone who does not have it. The parts you cannot say are exactly the parts you do not have.\"\n    },\n    {\n      \"slug\": \"socratic\",\n      \"icon\": \"forum\",\n      \"name\": \"The Socratic method\",\n      \"summary\": \"Being asked rather than told, one question at a time, until the answer is yours instead of remembered.\"\n    }\n  ]\n}"
+						}
+					]
+				},
+				{
+					"name": "Get method",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Dth-Token",
+								"value": "{{dthToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/methods/:slug",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"methods",
+								":slug"
+							],
+							"variable": [
+								{
+									"key": "slug",
+									"value": "sq3r",
+									"description": "A `slug` from **List methods**."
+								}
+							]
+						},
+						"description": "One method, with its Markdown article (`entry`) and its reading list (`references`).\n\nThe article is written on the first request in each language, so that request takes longer. `entry` is `null` if it could not be written. Unknown slug: `404`."
+					},
+					"response": [
+						{
+							"name": "200 OK",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/methods/:slug",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"methods",
+										":slug"
+									],
+									"variable": [
+										{
+											"key": "slug",
+											"value": "sq3r",
+											"description": "A `slug` from **List methods**."
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"data\": {\n    \"slug\": \"sq3r\",\n    \"icon\": \"menu_book\",\n    \"name\": \"SQ3R\",\n    \"summary\": \"Survey, Question, Read, Recite, Review — five steps that turn reading a text into answering it.\",\n    \"entry\": \"## What it is\\n\\n...\",\n    \"references\": [\n      {\n        \"text\": \"Robinson, F. P. (1946). Effective Study. Harper & Brothers. — the original statement of the method.\"\n      },\n      {\n        \"text\": \"Dunlosky, J., Rawson, K. A., Marsh, E. J., Nathan, M. J., & Willingham, D. T. (2013). Improving Students’ Learning With Effective Learning Techniques. Psychological Science in the Public Interest, 14(1), 4–58. — reviews SQ3R and rates it low-utility next to its own Recite step.\",\n        \"url\": \"https://doi.org/10.1177/1529100612453266\"\n      }\n    ]\n  }\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Authentication",
+			"description": "Get a learner token. A successful call saves it to `{{token}}`, and every learner request then sends it as a bearer token.",
+			"auth": {
+				"type": "noauth"
+			},
+			"item": [
+				{
+					"name": "Register",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const { data, token } = pm.response.json();",
+									"    pm.collectionVariables.set('token', token);",
+									"    pm.collectionVariables.set('learnerId', data.id);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Dth-Token",
+								"value": "{{dthToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"first_name\": \"Ada\",\n  \"last_name\": \"Lovelace\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"password_confirmation\": \"{{password}}\",\n  \"device_name\": \"Postman\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"register"
+							]
+						},
+						"description": "Creates an account, signs this device in and sends a confirmation email. Uses the `email` and `password` variables.\n\n- `first_name`: required, 2–60 characters\n- `last_name`: optional, up to 60\n- `email`: required, not registered yet\n- `password`: required, at least 8 characters with a letter and a number. Repeat it in `password_confirmation`.\n- `device_name`: required. Names this device's token.\n\nReturns `201` with the user and `token`. Limit: 5 per minute."
+					},
+					"response": [
+						{
+							"name": "201 Created",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"first_name\": \"Ada\",\n  \"last_name\": \"Lovelace\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"password_confirmation\": \"{{password}}\",\n  \"device_name\": \"Postman\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/register",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"register"
+									]
+								}
+							},
+							"status": "Created",
+							"code": 201,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"data\": {\n    \"id\": 1,\n    \"name\": \"Ada Lovelace\",\n    \"first_name\": \"Ada\",\n    \"last_name\": \"Lovelace\",\n    \"email\": \"ada@example.com\",\n    \"email_verified\": false,\n    \"phone\": null,\n    \"avatar_url\": null,\n    \"initials\": \"AL\",\n    \"locale\": \"en\",\n    \"preferred_approach\": \"guided\",\n    \"ranked\": false,\n    \"xp\": 0,\n    \"has_password\": true\n  },\n  \"token\": \"1|Ov06sCGLCpVBaJgye94u7lOhvEp2KQRTGGz0AU7t1b4bcba3\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Log in",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const { data, token } = pm.response.json();",
+									"    pm.collectionVariables.set('token', token);",
+									"    pm.collectionVariables.set('learnerId', data.id);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Dth-Token",
+								"value": "{{dthToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"device_name\": \"Postman\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"login"
+							]
+						},
+						"description": "Signs in with the `email` and `password` variables. Returns `200` with the user and `token`.\n\nWrong credentials or a blocked account: `422` on `email`. Limit: 5 per minute."
+					},
+					"response": [
+						{
+							"name": "200 OK",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"device_name\": \"Postman\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/login",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"login"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"data\": {\n    \"id\": 1,\n    \"name\": \"Ada Lovelace\",\n    \"first_name\": \"Ada\",\n    \"last_name\": \"Lovelace\",\n    \"email\": \"ada@example.com\",\n    \"email_verified\": false,\n    \"phone\": null,\n    \"avatar_url\": null,\n    \"initials\": \"AL\",\n    \"locale\": \"en\",\n    \"preferred_approach\": \"guided\",\n    \"ranked\": false,\n    \"xp\": 0,\n    \"has_password\": true\n  },\n  \"token\": \"2|VrRQMoOhPu3ZkHR2qgwdT7Z1e53ykuBkrBfBfotL9331a8e2\"\n}"
+						},
+						{
+							"name": "422 Wrong credentials",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"device_name\": \"Postman\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/login",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"login"
+									]
+								}
+							},
+							"status": "Unprocessable Entity",
+							"code": 422,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"message\": \"Those credentials don’t match our records.\",\n  \"errors\": {\n    \"email\": [\n      \"Those credentials don’t match our records.\"\n    ]\n  }\n}"
+						}
+					]
+				},
+				{
+					"name": "Sign in with Google",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const { data, token } = pm.response.json();",
+									"    pm.collectionVariables.set('token', token);",
+									"    pm.collectionVariables.set('learnerId', data.id);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Dth-Token",
+								"value": "{{dthToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id_token\": \"paste-a-google-id-token\",\n  \"device_name\": \"Postman\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/google",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"google"
+							]
+						},
+						"description": "For native apps. Put a Google **ID token** in `id_token`: the JWT from Google Sign-In, not an access token. Its audience must be the server's `GOOGLE_ID`. The first sign-in creates the account.\n\nReturns `200` like **Log in**. A rejected token: `422` on `id_token`. Google unreachable: `503`."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Descent",
+			"description": "One subject, layer by layer:\n\n1. **Open a subject**. It saves `{{subjectId}}`.\n2. **Stream next turn** until the `done` event says `\"status\": \"checkpoint_pending\"`.\n3. **Answer checkpoint**. On `pass` the subject goes one layer deeper: back to step 2.\n\nOnly the owner can use a subject; anyone else gets `404`. Streams and answers count against 80 turns a day.",
+			"item": [
+				{
+					"name": "Open a subject",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    pm.collectionVariables.set('subjectId', pm.response.json().data.id);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Dth-Token",
+								"value": "{{dthToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"prompt\": \"Stoicism\",\n  \"approach\": \"guided\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/subjects",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"subjects"
+							]
+						},
+						"description": "- `prompt`: required, 2–500 characters. A subject, or a link to study.\n- `approach`: optional. `guided` (teach, then ask) or `question` (ask first).\n- `learning_mode_id`: optional. An `id` from **List learning modes**.\n\nReturns `201` and saves the id to `{{subjectId}}`. A link that cannot be read: `422` on `prompt`. Limit: 10 per minute."
+					},
+					"response": [
+						{
+							"name": "201 Created",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"prompt\": \"Stoicism\",\n  \"approach\": \"guided\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/subjects",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"subjects"
+									]
+								}
+							},
+							"status": "Created",
+							"code": 201,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"data\": {\n    \"id\": 1,\n    \"title\": \"Pure functions\",\n    \"status\": \"exploring\",\n    \"depth\": 0,\n    \"layers_cleared\": 0,\n    \"max_depth\": 7,\n    \"approach\": \"guided\",\n    \"locale\": \"en\",\n    \"learning_mode\": {\n      \"id\": 1,\n      \"slug\": \"socratic\",\n      \"name\": \"Socratic\",\n      \"tagline\": \"Questions before answers.\",\n      \"icon\": \"psychology_alt\",\n      \"accent\": \"wave\",\n      \"is_default\": true\n    },\n    \"sources\": [],\n    \"created_at\": \"2026-12-03T12:23:06.000000Z\",\n    \"updated_at\": \"2026-12-03T12:23:06.000000Z\"\n  }\n}"
+						}
+					]
+				},
+				{
+					"name": "Get workspace",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Dth-Token",
+								"value": "{{dthToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/subjects/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"subjects",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{subjectId}}",
+									"description": "Subject id. **Open a subject** saves it to `{{subjectId}}`."
+								}
+							]
+						},
+						"description": "The subject, where its descent stands (`state`), the transcript and the concept map, in one call."
+					},
+					"response": [
+						{
+							"name": "200 OK",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/subjects/:id",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"subjects",
+										":id"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "{{subjectId}}",
+											"description": "Subject id. **Open a subject** saves it to `{{subjectId}}`."
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"data\": {\n    \"subject\": {\n      \"id\": 1,\n      \"title\": \"Pure functions\",\n      \"status\": \"exploring\",\n      \"depth\": 1,\n      \"layers_cleared\": 1,\n      \"max_depth\": 7,\n      \"approach\": \"guided\",\n      \"locale\": \"en\",\n      \"shared\": false,\n      \"share_url\": null,\n      \"learning_mode\": {\n        \"id\": 1,\n        \"slug\": \"socratic\",\n        \"name\": \"Socratic\",\n        \"tagline\": \"Questions before answers.\",\n        \"icon\": \"psychology_alt\",\n        \"accent\": \"wave\",\n        \"is_default\": true\n      },\n      \"sources\": [],\n      \"created_at\": \"2026-12-03T12:23:06.000000Z\",\n      \"updated_at\": \"2026-12-03T12:23:06.000000Z\",\n      \"surfaced_at\": null\n    },\n    \"state\": {\n      \"status\": \"exploring\",\n      \"depth\": 1,\n      \"max_depth\": 7,\n      \"passed\": false,\n      \"surfaced\": false,\n      \"awaits_teaching\": false,\n      \"awaits_survey\": false,\n      \"mastery\": {\n        \"unexplored\": 0,\n        \"developing\": 1,\n        \"misunderstood\": 0,\n        \"mastered\": 0\n      }\n    },\n    \"messages\": [\n      {\n        \"id\": 1,\n        \"role\": \"user\",\n        \"phase\": null,\n        \"depth\": 0,\n        \"content\": \"Pure functions\",\n        \"attempt\": null,\n        \"created_at\": \"2026-12-03T12:23:06.000000Z\"\n      },\n      {\n        \"id\": 2,\n        \"role\": \"assistant\",\n        \"phase\": \"teach\",\n        \"depth\": 0,\n        \"content\": \"Here is the layer.\\n\\n**Checkpoint:** Explain it back.\",\n        \"attempt\": null,\n        \"created_at\": \"2026-12-03T12:23:06.000000Z\"\n      },\n      {\n        \"id\": 3,\n        \"role\": \"user\",\n        \"phase\": null,\n        \"depth\": 0,\n        \"content\": \"Same input, same output.\",\n        \"attempt\": {\n          \"verdict\": \"pass\",\n          \"score\": 86,\n          \"feedback\": \"That is exactly it.\",\n          \"criteria\": [\n            {\n              \"name\": \"Named the core idea\",\n              \"met\": true,\n              \"note\": \"Stated in their own words.\"\n            }\n          ],\n          \"demonstrated_concepts\": [\n            \"Pure functions\"\n          ],\n          \"missing_concepts\": [],\n          \"misconceptions\": [],\n          \"recommended_action\": \"descend\",\n          \"calibration_gap\": -26\n        },\n        \"created_at\": \"2026-12-03T12:23:06.000000Z\"\n      },\n      {\n        \"id\": 4,\n        \"role\": \"assistant\",\n        \"phase\": \"grade\",\n        \"depth\": 0,\n        \"content\": \"That is exactly it.\",\n        \"attempt\": null,\n        \"created_at\": \"2026-12-03T12:23:06.000000Z\"\n      }\n    ],\n    \"concepts\": [\n      {\n        \"name\": \"Pure functions\",\n        \"state\": \"developing\",\n        \"first_seen_depth\": 0,\n        \"last_seen_depth\": 0\n      }\n    ]\n  }\n}"
+						},
+						{
+							"name": "404 Not found, or not yours",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/subjects/:id",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"subjects",
+										":id"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "{{subjectId}}",
+											"description": "Subject id. **Open a subject** saves it to `{{subjectId}}`."
+										}
+									]
+								}
+							},
+							"status": "Not Found",
+							"code": 404,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"message\": \"Not found.\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Stream next turn",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Dth-Token",
+								"value": "{{dthToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "text/event-stream",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/subjects/:id/stream",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"subjects",
+								":id",
+								"stream"
+							],
+							"query": [
+								{
+									"key": "reframe",
+									"value": "analogy",
+									"description": "`different`, `analogy`, `evidence` or `challenge`",
+									"disabled": true
+								}
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{subjectId}}",
+									"description": "Subject id. **Open a subject** saves it to `{{subjectId}}`."
+								}
+							]
+						},
+						"description": "Streams the next turn as Server-Sent Events: `stage` frames, `token` frames, then `done` with the new state (or `error`). The server picks the turn: survey, lesson or question.\n\nTick `reframe` to teach the current layer again, another way: `different`, `analogy`, `evidence` or `challenge`.\n\nRefusals arrive before the stream, as JSON: `409` subject complete, `422` unknown `reframe`, `429` daily limit."
+					},
+					"response": [
+						{
+							"name": "200 OK (event stream)",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "text/event-stream",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/subjects/:id/stream",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"subjects",
+										":id",
+										"stream"
+									],
+									"query": [
+										{
+											"key": "reframe",
+											"value": "analogy",
+											"description": "`different`, `analogy`, `evidence` or `challenge`",
+											"disabled": true
+										}
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "{{subjectId}}",
+											"description": "Subject id. **Open a subject** saves it to `{{subjectId}}`."
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "text",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "text/event-stream; charset=utf-8"
+								}
+							],
+							"cookie": [],
+							"body": "event: stage\ndata: {\"key\":\"orienting\",\"label\":\"Orienting in \\u201cPure functions\\u201d\"}\n\nevent: stage\ndata: {\"key\":\"composing\",\"label\":\"Composing Layer 00\"}\n\nevent: stage\ndata: {\"key\":\"writing\",\"label\":\"Writing it out\"}\n\nevent: token\ndata: {\"text\":\"Here is the layer.\\n\\n\"}\n\nevent: token\ndata: {\"text\":\"**Checkpoint:** Explain it back.\"}\n\nevent: done\ndata: {\"status\":\"checkpoint_pending\",\"depth\":0,\"max_depth\":7,\"passed\":false,\"surfaced\":false,\"awaits_teaching\":false,\"awaits_survey\":false,\"mastery\":{\"unexplored\":0,\"developing\":0,\"misunderstood\":0,\"mastered\":0},\"phase\":\"teach\"}\n"
+						}
+					]
+				},
+				{
+					"name": "Answer checkpoint",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Dth-Token",
+								"value": "{{dthToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"message\": \"Same input, same output, and it changes nothing outside itself.\",\n  \"self_rating\": 60\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/subjects/:id/checkpoint",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"subjects",
+								":id",
+								"checkpoint"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{subjectId}}",
+									"description": "Subject id. **Open a subject** saves it to `{{subjectId}}`."
+								}
+							]
+						},
+						"description": "Grades the answer to the open checkpoint.\n\n- `message`: required, 2–4000 characters\n- `self_rating`: optional, 0–100. How sure the learner is.\n\nReturns the verdict (`attempt`) and the new `state`. No open checkpoint: `409`."
+					},
+					"response": [
+						{
+							"name": "200 OK",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"message\": \"Same input, same output, and it changes nothing outside itself.\",\n  \"self_rating\": 60\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/subjects/:id/checkpoint",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"subjects",
+										":id",
+										"checkpoint"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "{{subjectId}}",
+											"description": "Subject id. **Open a subject** saves it to `{{subjectId}}`."
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"data\": {\n    \"state\": {\n      \"status\": \"exploring\",\n      \"depth\": 1,\n      \"max_depth\": 7,\n      \"passed\": true,\n      \"surfaced\": false,\n      \"awaits_teaching\": false,\n      \"awaits_survey\": false,\n      \"mastery\": {\n        \"unexplored\": 0,\n        \"developing\": 1,\n        \"misunderstood\": 0,\n        \"mastered\": 0\n      }\n    },\n    \"attempt\": {\n      \"verdict\": \"pass\",\n      \"score\": 86,\n      \"feedback\": \"That is exactly it.\",\n      \"criteria\": [\n        {\n          \"name\": \"Named the core idea\",\n          \"met\": true,\n          \"note\": \"Stated in their own words.\"\n        }\n      ],\n      \"demonstrated_concepts\": [\n        \"Pure functions\"\n      ],\n      \"missing_concepts\": [],\n      \"misconceptions\": [],\n      \"recommended_action\": \"descend\",\n      \"calibration_gap\": -26\n    }\n  }\n}"
+						},
+						{
+							"name": "409 No open checkpoint",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"message\": \"Same input, same output, and it changes nothing outside itself.\",\n  \"self_rating\": 60\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/subjects/:id/checkpoint",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"subjects",
+										":id",
+										"checkpoint"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "{{subjectId}}",
+											"description": "Subject id. **Open a subject** saves it to `{{subjectId}}`."
+										}
+									]
+								}
+							},
+							"status": "Conflict",
+							"code": 409,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"message\": \"There’s no open checkpoint on this layer.\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Switch approach",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Dth-Token",
+								"value": "{{dthToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"approach\": \"question\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/subjects/:id/approach",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"subjects",
+								":id",
+								"approach"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{subjectId}}",
+									"description": "Subject id. **Open a subject** saves it to `{{subjectId}}`."
+								}
+							]
+						},
+						"description": "`guided` (teach, then ask) or `question` (ask first). Applies from the next layer and becomes the learner's default."
+					},
+					"response": [
+						{
+							"name": "200 OK",
+							"originalRequest": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"approach\": \"question\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/subjects/:id/approach",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"subjects",
+										":id",
+										"approach"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "{{subjectId}}",
+											"description": "Subject id. **Open a subject** saves it to `{{subjectId}}`."
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"data\": {\n    \"id\": 1,\n    \"title\": \"Pure functions\",\n    \"status\": \"exploring\",\n    \"depth\": 1,\n    \"layers_cleared\": 1,\n    \"max_depth\": 7,\n    \"approach\": \"question\",\n    \"locale\": \"en\",\n    \"shared\": false,\n    \"share_url\": null,\n    \"created_at\": \"2026-12-03T12:23:06.000000Z\",\n    \"updated_at\": \"2026-12-03T12:23:06.000000Z\",\n    \"surfaced_at\": null\n  }\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Sharing",
+			"description": "Publish a subject as a read-only page, read it as anyone with the link would, then take it down.",
+			"item": [
+				{
+					"name": "Share subject",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    pm.collectionVariables.set('shareToken', pm.response.json().data.share_url.split('/').pop());",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Dth-Token",
+								"value": "{{dthToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/subjects/:id/share",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"subjects",
+								":id",
+								"share"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{subjectId}}",
+									"description": "Subject id. **Open a subject** saves it to `{{subjectId}}`."
+								}
+							]
+						},
+						"description": "Publishes a read-only copy at `share_url` and saves its token to `{{shareToken}}`. Sharing again keeps the same link."
+					},
+					"response": [
+						{
+							"name": "200 OK",
+							"originalRequest": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/subjects/:id/share",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"subjects",
+										":id",
+										"share"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "{{subjectId}}",
+											"description": "Subject id. **Open a subject** saves it to `{{subjectId}}`."
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"data\": {\n    \"id\": 1,\n    \"title\": \"Pure functions\",\n    \"status\": \"exploring\",\n    \"depth\": 1,\n    \"layers_cleared\": 1,\n    \"max_depth\": 7,\n    \"approach\": \"question\",\n    \"locale\": \"en\",\n    \"shared\": true,\n    \"share_url\": \"http://localhost/s/h99fYi7pqR9d8n76h5znBZWhwGr1oaYU\",\n    \"created_at\": \"2026-12-03T12:23:06.000000Z\",\n    \"updated_at\": \"2026-12-03T12:23:06.000000Z\",\n    \"surfaced_at\": null\n  }\n}"
+						}
+					]
+				},
+				{
+					"name": "Read shared subject",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Dth-Token",
+								"value": "{{dthToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"auth": {
+							"type": "noauth"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/shared/:token",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"shared",
+								":token"
+							],
+							"variable": [
+								{
+									"key": "token",
+									"value": "{{shareToken}}",
+									"description": "The last part of `share_url`. **Share subject** saves it."
+								}
+							]
+						},
+						"description": "What anyone with the link sees. Needs only the app token. An unshared or unknown token: `404`."
+					},
+					"response": [
+						{
+							"name": "200 OK",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/shared/:token",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"shared",
+										":token"
+									],
+									"variable": [
+										{
+											"key": "token",
+											"value": "{{shareToken}}",
+											"description": "The last part of `share_url`. **Share subject** saves it."
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"data\": {\n    \"subject\": {\n      \"id\": 1,\n      \"title\": \"Pure functions\",\n      \"status\": \"exploring\",\n      \"depth\": 1,\n      \"layers_cleared\": 1,\n      \"max_depth\": 7,\n      \"approach\": \"question\",\n      \"locale\": \"en\",\n      \"shared\": true,\n      \"share_url\": \"http://localhost/s/h99fYi7pqR9d8n76h5znBZWhwGr1oaYU\",\n      \"learning_mode\": {\n        \"id\": 1,\n        \"slug\": \"socratic\",\n        \"name\": \"Socratic\",\n        \"tagline\": \"Questions before answers.\",\n        \"icon\": \"psychology_alt\",\n        \"accent\": \"wave\",\n        \"is_default\": true\n      },\n      \"sources\": [],\n      \"shared_by\": \"Ada Lovelace\",\n      \"created_at\": \"2026-12-03T12:23:06.000000Z\",\n      \"updated_at\": \"2026-12-03T12:23:06.000000Z\",\n      \"surfaced_at\": null\n    },\n    \"messages\": [\n      {\n        \"id\": 1,\n        \"role\": \"user\",\n        \"phase\": null,\n        \"depth\": 0,\n        \"content\": \"Pure functions\",\n        \"created_at\": \"2026-12-03T12:23:06.000000Z\"\n      },\n      {\n        \"id\": 2,\n        \"role\": \"assistant\",\n        \"phase\": \"teach\",\n        \"depth\": 0,\n        \"content\": \"Here is the layer.\\n\\n**Checkpoint:** Explain it back.\",\n        \"created_at\": \"2026-12-03T12:23:06.000000Z\"\n      },\n      {\n        \"id\": 3,\n        \"role\": \"user\",\n        \"phase\": null,\n        \"depth\": 0,\n        \"content\": \"Same input, same output.\",\n        \"created_at\": \"2026-12-03T12:23:06.000000Z\"\n      },\n      {\n        \"id\": 4,\n        \"role\": \"assistant\",\n        \"phase\": \"grade\",\n        \"depth\": 0,\n        \"content\": \"That is exactly it.\",\n        \"created_at\": \"2026-12-03T12:23:06.000000Z\"\n      }\n    ],\n    \"concepts\": [\n      {\n        \"name\": \"Pure functions\",\n        \"state\": \"developing\",\n        \"first_seen_depth\": 0,\n        \"last_seen_depth\": 0\n      }\n    ],\n    \"mastery\": {\n      \"unexplored\": 0,\n      \"developing\": 1,\n      \"misunderstood\": 0,\n      \"mastered\": 0\n    }\n  }\n}"
+						}
+					]
+				},
+				{
+					"name": "Unshare subject",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Dth-Token",
+								"value": "{{dthToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/subjects/:id/share",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"subjects",
+								":id",
+								"share"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{subjectId}}",
+									"description": "Subject id. **Open a subject** saves it to `{{subjectId}}`."
+								}
+							]
+						},
+						"description": "Takes the page down. The link stops working."
+					},
+					"response": [
+						{
+							"name": "200 OK",
+							"originalRequest": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/subjects/:id/share",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"subjects",
+										":id",
+										"share"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "{{subjectId}}",
+											"description": "Subject id. **Open a subject** saves it to `{{subjectId}}`."
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"data\": {\n    \"id\": 1,\n    \"title\": \"Pure functions\",\n    \"status\": \"exploring\",\n    \"depth\": 1,\n    \"layers_cleared\": 1,\n    \"max_depth\": 7,\n    \"approach\": \"question\",\n    \"locale\": \"en\",\n    \"shared\": false,\n    \"share_url\": null,\n    \"created_at\": \"2026-12-03T12:23:06.000000Z\",\n    \"updated_at\": \"2026-12-03T12:23:06.000000Z\",\n    \"surfaced_at\": null\n  }\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Folders",
+			"description": "Organise subjects in folders, up to 5 levels deep.",
+			"item": [
+				{
+					"name": "List folder tree",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Dth-Token",
+								"value": "{{dthToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/folders",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"folders"
+							]
+						},
+						"description": "Every folder with its sub-folders and subjects, plus the subjects in no folder (`unfiled`)."
+					},
+					"response": [
+						{
+							"name": "200 OK",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/folders",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"folders"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"data\": {\n    \"folders\": [\n      {\n        \"id\": 1,\n        \"name\": \"Ethics\",\n        \"parent_id\": null,\n        \"folders\": [],\n        \"subjects\": [\n          {\n            \"id\": 1,\n            \"title\": \"Pure functions\",\n            \"status\": \"exploring\",\n            \"depth\": 1,\n            \"layers_cleared\": 1,\n            \"max_depth\": 7,\n            \"updated_at\": \"2026-12-03T12:23:06.000000Z\"\n          }\n        ]\n      }\n    ],\n    \"unfiled\": []\n  }\n}"
+						}
+					]
+				},
+				{
+					"name": "Create folder",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    pm.collectionVariables.set('folderId', pm.response.json().data.id);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Dth-Token",
+								"value": "{{dthToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Philosophy\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/folders",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"folders"
+							]
+						},
+						"description": "- `name`: required, up to 80 characters\n- `parent_id`: optional. Creates it inside that folder; omit it for the top level.\n\nReturns `201` and saves the id to `{{folderId}}`."
+					},
+					"response": [
+						{
+							"name": "201 Created",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Philosophy\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/folders",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"folders"
+									]
+								}
+							},
+							"status": "Created",
+							"code": 201,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"data\": {\n    \"id\": 1,\n    \"name\": \"Philosophy\",\n    \"parent_id\": null\n  }\n}"
+						}
+					]
+				},
+				{
+					"name": "Rename or move folder",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Dth-Token",
+								"value": "{{dthToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Ethics\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/folders/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"folders",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{folderId}}",
+									"description": "Folder id. **Create folder** saves it to `{{folderId}}`."
+								}
+							]
+						},
+						"description": "Send `name` to rename. Send `parent_id` to move: a folder id, or `null` for the top level.\n\nMore than 5 levels deep, or inside itself: `422`."
+					},
+					"response": [
+						{
+							"name": "200 OK",
+							"originalRequest": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Ethics\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/folders/:id",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"folders",
+										":id"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "{{folderId}}",
+											"description": "Folder id. **Create folder** saves it to `{{folderId}}`."
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"data\": {\n    \"id\": 1,\n    \"name\": \"Ethics\",\n    \"parent_id\": null\n  }\n}"
+						}
+					]
+				},
+				{
+					"name": "File subject into folder",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Dth-Token",
+								"value": "{{dthToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"folder_id\": {{folderId}}\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/subjects/:id/folder",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"subjects",
+								":id",
+								"folder"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{subjectId}}",
+									"description": "Subject id. **Open a subject** saves it to `{{subjectId}}`."
+								}
+							]
+						},
+						"description": "`folder_id`: a folder id, or `null` to take the subject out of every folder. The key is required. Unknown folder: `404`."
+					},
+					"response": [
+						{
+							"name": "200 OK",
+							"originalRequest": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"folder_id\": {{folderId}}\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/subjects/:id/folder",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"subjects",
+										":id",
+										"folder"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "{{subjectId}}",
+											"description": "Subject id. **Open a subject** saves it to `{{subjectId}}`."
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"data\": {\n    \"id\": 1,\n    \"title\": \"Pure functions\",\n    \"status\": \"exploring\",\n    \"depth\": 1,\n    \"layers_cleared\": 1,\n    \"max_depth\": 7,\n    \"approach\": \"question\",\n    \"locale\": \"en\",\n    \"shared\": false,\n    \"share_url\": null,\n    \"folder\": {\n      \"id\": 1,\n      \"name\": \"Ethics\"\n    },\n    \"created_at\": \"2026-12-03T12:23:06.000000Z\",\n    \"updated_at\": \"2026-12-03T12:23:06.000000Z\",\n    \"surfaced_at\": null\n  }\n}"
+						}
+					]
+				},
+				{
+					"name": "Delete folder",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Dth-Token",
+								"value": "{{dthToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/folders/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"folders",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{folderId}}",
+									"description": "Folder id. **Create folder** saves it to `{{folderId}}`."
+								}
+							]
+						},
+						"description": "Deletes the folder and the folders inside it. Their subjects are kept and become unfiled."
+					},
+					"response": [
+						{
+							"name": "204 No Content",
+							"originalRequest": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/folders/:id",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"folders",
+										":id"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "{{folderId}}",
+											"description": "Folder id. **Create folder** saves it to `{{folderId}}`."
+										}
+									]
+								}
+							},
+							"status": "No Content",
+							"code": 204,
+							"_postman_previewlanguage": "json",
+							"header": [],
+							"cookie": [],
+							"body": ""
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Library",
+			"description": "Every subject the learner has opened.",
+			"item": [
+				{
+					"name": "List subjects",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Dth-Token",
+								"value": "{{dthToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/subjects?filter=all",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"subjects"
+							],
+							"query": [
+								{
+									"key": "filter",
+									"value": "all",
+									"description": "`all`, `active` (not complete), `surfaced` (complete) or `shared`"
+								},
+								{
+									"key": "q",
+									"value": "stoic",
+									"description": "Search the subject and its title, up to 120 characters",
+									"disabled": true
+								},
+								{
+									"key": "cursor",
+									"value": "",
+									"description": "From `meta.next_cursor`",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Most recently active first, 25 per page. Tick an optional query param to use it. For the next page, follow `links.next` until it is `null`."
+					},
+					"response": [
+						{
+							"name": "200 OK",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/subjects?filter=all",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"subjects"
+									],
+									"query": [
+										{
+											"key": "filter",
+											"value": "all",
+											"description": "`all`, `active` (not complete), `surfaced` (complete) or `shared`"
+										},
+										{
+											"key": "q",
+											"value": "stoic",
+											"description": "Search the subject and its title, up to 120 characters",
+											"disabled": true
+										},
+										{
+											"key": "cursor",
+											"value": "",
+											"description": "From `meta.next_cursor`",
+											"disabled": true
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"data\": [\n    {\n      \"id\": 1,\n      \"title\": \"Pure functions\",\n      \"status\": \"exploring\",\n      \"depth\": 1,\n      \"layers_cleared\": 1,\n      \"max_depth\": 7,\n      \"approach\": \"guided\",\n      \"locale\": \"en\",\n      \"shared\": false,\n      \"share_url\": null,\n      \"mastered_count\": 0,\n      \"learning_mode\": {\n        \"id\": 1,\n        \"slug\": \"socratic\",\n        \"name\": \"Socratic\",\n        \"tagline\": \"Questions before answers.\",\n        \"icon\": \"psychology_alt\",\n        \"accent\": \"wave\",\n        \"is_default\": true\n      },\n      \"folder\": null,\n      \"sources\": [],\n      \"created_at\": \"2026-12-03T12:23:06.000000Z\",\n      \"updated_at\": \"2026-12-03T12:23:06.000000Z\",\n      \"surfaced_at\": null\n    }\n  ],\n  \"links\": {\n    \"first\": null,\n    \"last\": null,\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"path\": \"http://localhost/api/v1/subjects\",\n    \"per_page\": 25,\n    \"next_cursor\": null,\n    \"prev_cursor\": null\n  }\n}"
+						}
+					]
+				},
+				{
+					"name": "Delete subjects",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Dth-Token",
+								"value": "{{dthToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"ids\": [{{subjectId}}]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/subjects",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"subjects"
+							]
+						},
+						"description": "`ids`: the subjects to delete. Ids that are not the learner's are skipped. Returns how many were deleted."
+					},
+					"response": [
+						{
+							"name": "200 OK",
+							"originalRequest": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"ids\": [{{subjectId}}]\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/subjects",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"subjects"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"data\": {\n    \"deleted\": 1\n  }\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Rankings",
+			"description": "Leaderboards of the learners who joined the boards.",
+			"item": [
+				{
+					"name": "Get leaderboard",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Dth-Token",
+								"value": "{{dthToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/rankings?board=xp&period=all",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"rankings"
+							],
+							"query": [
+								{
+									"key": "board",
+									"value": "xp",
+									"description": "`xp`, `layers`, `concepts`, `depth`, `subjects` or `surfaced`"
+								},
+								{
+									"key": "period",
+									"value": "all",
+									"description": "`all`, `month` or `week`"
+								}
+							]
+						},
+						"description": "- `board`: `xp`, `layers`, `concepts`, `depth`, `subjects` or `surfaced`\n- `period`: `all`, `month` or `week` (calendar, not rolling)\n\nThe top 25 rows, plus the caller's own `standing`, even before they join. New XP shows within 5 minutes."
+					},
+					"response": [
+						{
+							"name": "200 OK",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/rankings?board=layers&period=week",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"rankings"
+									],
+									"query": [
+										{
+											"key": "board",
+											"value": "layers",
+											"description": ""
+										},
+										{
+											"key": "period",
+											"value": "week",
+											"description": ""
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"data\": {\n    \"board\": \"layers\",\n    \"period\": \"week\",\n    \"rows\": [\n      {\n        \"rank\": 1,\n        \"value\": 1,\n        \"learner\": {\n          \"id\": 1,\n          \"name\": \"Ada Lovelace\",\n          \"avatar_url\": null,\n          \"initials\": \"AL\"\n        }\n      }\n    ],\n    \"standing\": {\n      \"value\": 1,\n      \"rank\": 1,\n      \"gap\": null\n    },\n    \"participants\": 1\n  }\n}"
+						}
+					]
+				},
+				{
+					"name": "Get learner record",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Dth-Token",
+								"value": "{{dthToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/learners/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"learners",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{learnerId}}",
+									"description": "A learner id. `{{learnerId}}` is your own, saved at sign-in."
+								}
+							]
+						},
+						"description": "A learner's public record. `404` unless they joined the boards, or it is the caller."
+					},
+					"response": [
+						{
+							"name": "200 OK",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/learners/:id",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"learners",
+										":id"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "{{learnerId}}",
+											"description": "A learner id. `{{learnerId}}` is your own, saved at sign-in."
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"data\": {\n    \"learner\": {\n      \"id\": 1,\n      \"name\": \"Ada Lovelace\",\n      \"avatar_url\": null,\n      \"initials\": \"AL\"\n    },\n    \"is_self\": true,\n    \"streak\": {\n      \"days\": 1,\n      \"longest\": 1\n    },\n    \"record\": {\n      \"layers\": 1,\n      \"mastered\": 0,\n      \"surfaced\": 0,\n      \"deepest\": 1,\n      \"xp\": 75,\n      \"subjects\": 1,\n      \"to_review\": 0\n    },\n    \"deepest_dive\": {\n      \"id\": 1,\n      \"title\": \"Pure functions\",\n      \"status\": \"exploring\",\n      \"depth\": 1,\n      \"layers_cleared\": 1,\n      \"max_depth\": 7,\n      \"approach\": \"question\",\n      \"locale\": \"en\",\n      \"shared\": false,\n      \"share_url\": null,\n      \"created_at\": \"2026-12-03T12:23:06.000000Z\",\n      \"updated_at\": \"2026-12-03T12:23:06.000000Z\",\n      \"surfaced_at\": null\n    },\n    \"standings\": [\n      {\n        \"board\": \"xp\",\n        \"value\": 75,\n        \"rank\": 1,\n        \"gap\": null\n      },\n      {\n        \"board\": \"layers\",\n        \"value\": 1,\n        \"rank\": 1,\n        \"gap\": null\n      },\n      {\n        \"board\": \"depth\",\n        \"value\": 1,\n        \"rank\": 1,\n        \"gap\": null\n      },\n      {\n        \"board\": \"subjects\",\n        \"value\": 1,\n        \"rank\": 1,\n        \"gap\": null\n      }\n    ],\n    \"published\": []\n  }\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Account",
+			"description": "The signed-in learner's own account. **Log out** is last because it revokes the token.",
+			"item": [
+				{
+					"name": "Get profile",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Dth-Token",
+								"value": "{{dthToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/profile",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"profile"
+							]
+						},
+						"description": "The account, streak, learning record, and where the learner stands on each board."
+					},
+					"response": [
+						{
+							"name": "200 OK",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/profile",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"profile"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"data\": {\n    \"user\": {\n      \"id\": 1,\n      \"name\": \"Ada Lovelace\",\n      \"first_name\": \"Ada\",\n      \"last_name\": \"Lovelace\",\n      \"email\": \"ada@example.com\",\n      \"email_verified\": false,\n      \"phone\": null,\n      \"avatar_url\": null,\n      \"initials\": \"AL\",\n      \"locale\": \"en\",\n      \"preferred_approach\": \"question\",\n      \"ranked\": false,\n      \"xp\": 75,\n      \"has_password\": true\n    },\n    \"streak\": {\n      \"days\": 1,\n      \"longest\": 1\n    },\n    \"record\": {\n      \"layers\": 1,\n      \"mastered\": 0,\n      \"surfaced\": 0,\n      \"deepest\": 1,\n      \"xp\": 75,\n      \"subjects\": 1,\n      \"to_review\": 0\n    },\n    \"deepest_dive\": {\n      \"id\": 1,\n      \"title\": \"Pure functions\",\n      \"status\": \"exploring\",\n      \"depth\": 1,\n      \"layers_cleared\": 1,\n      \"max_depth\": 7,\n      \"approach\": \"question\",\n      \"locale\": \"en\",\n      \"shared\": false,\n      \"share_url\": null,\n      \"created_at\": \"2026-12-03T12:23:06.000000Z\",\n      \"updated_at\": \"2026-12-03T12:23:06.000000Z\",\n      \"surfaced_at\": null\n    },\n    \"standings\": [\n      {\n        \"board\": \"xp\",\n        \"value\": 75,\n        \"rank\": 1,\n        \"gap\": null\n      },\n      {\n        \"board\": \"layers\",\n        \"value\": 1,\n        \"rank\": 1,\n        \"gap\": null\n      },\n      {\n        \"board\": \"depth\",\n        \"value\": 1,\n        \"rank\": 1,\n        \"gap\": null\n      },\n      {\n        \"board\": \"subjects\",\n        \"value\": 1,\n        \"rank\": 1,\n        \"gap\": null\n      }\n    ],\n    \"participants\": 0\n  }\n}"
+						},
+						{
+							"name": "401 Not signed in",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/profile",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"profile"
+									]
+								}
+							},
+							"status": "Unauthorized",
+							"code": 401,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Update profile",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    pm.collectionVariables.set('email', pm.response.json().data.email);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Dth-Token",
+								"value": "{{dthToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"first_name\": \"Ada\",\n  \"last_name\": \"Lovelace\",\n  \"phone\": null,\n  \"email\": \"{{email}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/profile",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"profile"
+							]
+						},
+						"description": "`first_name` and `email` are required. Omit an optional field to keep it; send `null` to clear it. A new email is marked unconfirmed and saved back to `{{email}}`."
+					},
+					"response": [
+						{
+							"name": "200 OK",
+							"originalRequest": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"first_name\": \"Ada\",\n  \"last_name\": \"Lovelace\",\n  \"phone\": null,\n  \"email\": \"{{email}}\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/profile",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"profile"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"data\": {\n    \"id\": 1,\n    \"name\": \"Ada Lovelace\",\n    \"first_name\": \"Ada\",\n    \"last_name\": \"Lovelace\",\n    \"email\": \"ada@example.com\",\n    \"email_verified\": false,\n    \"phone\": null,\n    \"avatar_url\": null,\n    \"initials\": \"AL\",\n    \"locale\": \"en\",\n    \"preferred_approach\": \"question\",\n    \"ranked\": false,\n    \"xp\": 75,\n    \"has_password\": true\n  }\n}"
+						}
+					]
+				},
+				{
+					"name": "Set language",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Dth-Token",
+								"value": "{{dthToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"locale\": \"en\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/profile/locale",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"profile",
+								"locale"
+							]
+						},
+						"description": "`en` or `ro`. The language of API answers, and of subjects opened from now on."
+					},
+					"response": [
+						{
+							"name": "200 OK",
+							"originalRequest": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"locale\": \"en\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/profile/locale",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"profile",
+										"locale"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"data\": {\n    \"id\": 1,\n    \"name\": \"Ada Lovelace\",\n    \"first_name\": \"Ada\",\n    \"last_name\": \"Lovelace\",\n    \"email\": \"ada@example.com\",\n    \"email_verified\": false,\n    \"phone\": null,\n    \"avatar_url\": null,\n    \"initials\": \"AL\",\n    \"locale\": \"en\",\n    \"preferred_approach\": \"question\",\n    \"ranked\": false,\n    \"xp\": 75,\n    \"has_password\": true\n  }\n}"
+						}
+					]
+				},
+				{
+					"name": "Join or leave the boards",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Dth-Token",
+								"value": "{{dthToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"ranked\": true\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/profile/ranking",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"profile",
+								"ranking"
+							]
+						},
+						"description": "`true` joins the boards and lets other learners read this record. `false` leaves."
+					},
+					"response": [
+						{
+							"name": "200 OK",
+							"originalRequest": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"ranked\": true\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/profile/ranking",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"profile",
+										"ranking"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"cookie": [],
+							"body": "{\n  \"data\": {\n    \"id\": 1,\n    \"name\": \"Ada Lovelace\",\n    \"first_name\": \"Ada\",\n    \"last_name\": \"Lovelace\",\n    \"email\": \"ada@example.com\",\n    \"email_verified\": false,\n    \"phone\": null,\n    \"avatar_url\": null,\n    \"initials\": \"AL\",\n    \"locale\": \"en\",\n    \"preferred_approach\": \"question\",\n    \"ranked\": true,\n    \"xp\": 75,\n    \"has_password\": true\n  }\n}"
+						}
+					]
+				},
+				{
+					"name": "Upload avatar",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Dth-Token",
+								"value": "{{dthToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "profile_img",
+									"type": "file",
+									"src": [],
+									"description": "JPG, PNG or WebP, up to 2 MB"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/profile/avatar",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"profile",
+								"avatar"
+							]
+						},
+						"description": "In **Body → form-data**, pick a JPG, PNG or WebP file (up to 2 MB) for `profile_img`, then send. Returns the user."
+					},
+					"response": []
+				},
+				{
+					"name": "Resend confirmation email",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Dth-Token",
+								"value": "{{dthToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/email/verification-notification",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"email",
+								"verification-notification"
+							]
+						},
+						"description": "Returns `202` when sent, `204` when the email is already confirmed. Limit: 6 per minute."
+					},
+					"response": [
+						{
+							"name": "202 Accepted",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/email/verification-notification",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"email",
+										"verification-notification"
+									]
+								}
+							},
+							"status": "Accepted",
+							"code": 202,
+							"_postman_previewlanguage": "json",
+							"header": [],
+							"cookie": [],
+							"body": ""
+						}
+					]
+				},
+				{
+					"name": "Change password",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 204) {",
+									"    const { password } = JSON.parse(pm.variables.replaceIn(pm.request.body.raw));",
+									"    pm.collectionVariables.set('password', password);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Dth-Token",
+								"value": "{{dthToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"current_password\": \"{{password}}\",\n  \"password\": \"secret456\",\n  \"password_confirmation\": \"secret456\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/profile/password",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"profile",
+								"password"
+							]
+						},
+						"description": "- `current_password`: the `{{password}}` variable. Leave it out for a Google account with no password yet.\n- `password`: at least 8 characters with a letter and a number. Repeat it in `password_confirmation`.\n\nReturns `204`, signs out every other device, and saves the new password to `{{password}}`."
+					},
+					"response": [
+						{
+							"name": "204 No Content",
+							"originalRequest": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"current_password\": \"{{password}}\",\n  \"password\": \"secret456\",\n  \"password_confirmation\": \"secret456\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/profile/password",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"profile",
+										"password"
+									]
+								}
+							},
+							"status": "No Content",
+							"code": 204,
+							"_postman_previewlanguage": "json",
+							"header": [],
+							"cookie": [],
+							"body": ""
+						}
+					]
+				},
+				{
+					"name": "Log out",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 204) {",
+									"    pm.collectionVariables.set('token', '');",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Dth-Token",
+								"value": "{{dthToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/logout",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"logout"
+							]
+						},
+						"description": "Revokes this token and clears `{{token}}`. The learner's other devices stay signed in."
+					},
+					"response": [
+						{
+							"name": "204 No Content",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Dth-Token",
+										"value": "{{dthToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/logout",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"logout"
+									]
+								}
+							},
+							"status": "No Content",
+							"code": 204,
+							"_postman_previewlanguage": "json",
+							"header": [],
+							"cookie": [],
+							"body": ""
+						}
+					]
+				}
+			]
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{token}}",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"pm.test('Status is 2xx', function () {",
+					"    pm.response.to.be.success;",
+					"});"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8000/api/v1",
+			"type": "string"
+		},
+		{
+			"key": "dthToken",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "email",
+			"value": "ada@example.com",
+			"type": "string"
+		},
+		{
+			"key": "password",
+			"value": "secret123",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "learnerId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "subjectId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "folderId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "shareToken",
+			"value": "",
+			"type": "string"
+		}
+	]
+}

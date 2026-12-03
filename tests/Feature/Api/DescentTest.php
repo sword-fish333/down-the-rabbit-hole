@@ -229,8 +229,6 @@ class DescentTest extends TestCase
      */
     public function test_a_foreign_subject_and_a_missing_one_answer_identically(): void
     {
-        // As in production: debug mode adds a stack trace to one of the two.
-        config(['app.debug' => false]);
         [$owner] = $this->learner();
         [, $intruder] = $this->learner(['locale' => 'ro']);
         $foreign = app(DescentService::class)->start($owner, 'Chess');

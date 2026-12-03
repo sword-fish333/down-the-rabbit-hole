@@ -5,6 +5,8 @@ Every route the app serves:
 - **JSON API** (`/api/v1`, `routes/api.php`): for our own apps. Sections 1–12.
 - **Web routes** (`routes/web.php`): the browser app. Section 13.
 
+To try the API in Postman, import [`down-the-rabbit-hole.postman_collection.json`](down-the-rabbit-hole.postman_collection.json).
+
 The admin panel (`/admin/*`, `routes/admin.php`) is not covered here.
 `php artisan route:list` is the source of truth: update this file when a route changes.
 Last checked against the code: 2026-12-03.
@@ -120,6 +122,8 @@ Every error is JSON with a translated `message`. Validation errors add `errors`,
 | `503` | API turned off (`API_DTH_TOKEN` not set), or Google unreachable during sign-in. |
 
 Show `message` to the user. Branch on the status code, never on the text: the text is translated.
+
+The body is the same in every environment. It never includes a stack trace, even with `APP_DEBUG` on.
 
 ### Rate limits
 

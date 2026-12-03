@@ -7,9 +7,12 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Support\Facades\Route;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -62,5 +65,18 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($request->is('api/*') && $e->getPrevious() instanceof ModelNotFoundException) {
                 return response()->json(['message' => __('frontend.general.not-found')], 404);
             }
+        });
+
+        // The API never shows its internals, whatever APP_DEBUG says: a body
+        // with a trace is Laravel's debug rendering, and it becomes the body
+        // production sends. The failure itself is still reported to the log.
+        $exceptions->respond(function (Response $response, Throwable $e, Request $request): Response {
+            if ($request->is('api/*')
+                && $response instanceof JsonResponse
+                && array_key_exists('trace', (array) $response->getData(true))) {
+                $response->setData(['message' => $e instanceof HttpExceptionInterface ? $e->getMessage() : 'Server Error']);
+            }
+
+            return $response;
         });
     })->create();
