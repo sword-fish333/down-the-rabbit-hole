@@ -8,8 +8,12 @@ use App\Models\User;
 use App\Services\FrontEnd\AuthService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\URL;
+use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\GoogleProvider;
+use Mockery;
 use Tests\TestCase;
 
 class WebAuthTest extends TestCase
@@ -38,7 +42,10 @@ class WebAuthTest extends TestCase
         $user = User::where('email', 'bo@example.com')->firstOrFail();
         $this->assertSame($user->id, $mine->fresh()->user_id);
         $this->assertNull($notMine->fresh()->user_id);
-        $this->assertTrue(Auth::guard('web')->check());
+
+        // Deciding who someone is never signs them in — a session (web) or a
+        // token (API) is the caller's to issue.
+        $this->assertFalse(Auth::guard('web')->check());
     }
 
     public function test_login_claims_guest_holes(): void
@@ -46,7 +53,7 @@ class WebAuthTest extends TestCase
         $user = User::create(['name' => 'Mia', 'email' => 'mia@example.com', 'password' => 'password123']);
         $hole = $this->guestHole();
 
-        $result = app(AuthService::class)->attemptLogin('mia@example.com', 'password123', false, [$hole->id]);
+        $result = app(AuthService::class)->attemptLogin('mia@example.com', 'password123', [$hole->id]);
 
         $this->assertTrue($result->isSuccessfulCheck());
         $this->assertSame($user->id, $hole->fresh()->user_id);
@@ -56,7 +63,7 @@ class WebAuthTest extends TestCase
     {
         User::create(['name' => 'Mia', 'email' => 'mia@example.com', 'password' => 'password123']);
 
-        $result = app(AuthService::class)->attemptLogin('mia@example.com', 'wrong-password', false);
+        $result = app(AuthService::class)->attemptLogin('mia@example.com', 'wrong-password');
 
         $this->assertFalse($result->isSuccessfulCheck());
         $this->assertFalse(Auth::guard('web')->check());
@@ -92,10 +99,26 @@ class WebAuthTest extends TestCase
         $user->enabled = false;
         $user->save();
 
-        $result = app(AuthService::class)->attemptLogin('x@example.com', 'password123', false);
+        $result = app(AuthService::class)->attemptLogin('x@example.com', 'password123');
 
         $this->assertFalse($result->isSuccessfulCheck());
+        $this->assertSame(__('frontend.auth.account-blocked'), $result->getFirstError());
         $this->assertFalse(Auth::guard('web')->check());
+    }
+
+    /**
+     * Whether an account is blocked is told only to someone who has just proven
+     * it is theirs — a wrong password gets the same answer as for anyone else.
+     */
+    public function test_a_disabled_account_is_not_revealed_without_its_password(): void
+    {
+        $user = User::create(['name' => 'X', 'email' => 'x@example.com', 'password' => 'password123']);
+        $user->enabled = false;
+        $user->save();
+
+        $result = app(AuthService::class)->attemptLogin('x@example.com', 'wrong-password');
+
+        $this->assertSame(__('frontend.auth.invalid-credentials'), $result->getFirstError());
     }
 
     public function test_register_endpoint_creates_account_and_signs_in(): void
@@ -163,7 +186,7 @@ class WebAuthTest extends TestCase
     {
         $hole = $this->guestHole();
 
-        $googleUser = \Mockery::mock(\Laravel\Socialite\Contracts\User::class);
+        $googleUser = Mockery::mock(\Laravel\Socialite\Contracts\User::class);
         $googleUser->shouldReceive('getEmail')->andReturn('gee@example.com');
         $googleUser->shouldReceive('getName')->andReturn('Gee');
         $googleUser->shouldReceive('getAvatar')->andReturn('https://avatars.example/gee.png');
@@ -176,7 +199,24 @@ class WebAuthTest extends TestCase
         $this->assertSame(User::GOOGLE_LOGIN_METHOD, $user->login_method);
         $this->assertSame('https://avatars.example/gee.png', $user->profile_image);
         $this->assertSame($user->id, $hole->fresh()->user_id);
-        $this->assertTrue(Auth::guard('web')->check());
+        $this->assertFalse(Auth::guard('web')->check());
+    }
+
+    public function test_the_google_callback_signs_the_learner_in(): void
+    {
+        $googleUser = Mockery::mock(\Laravel\Socialite\Contracts\User::class);
+        $googleUser->shouldReceive('getEmail')->andReturn('gee@example.com');
+        $googleUser->shouldReceive('getName')->andReturn('Gee');
+        $googleUser->shouldReceive('getAvatar')->andReturn(null);
+
+        $provider = Mockery::mock(GoogleProvider::class);
+        $provider->shouldReceive('redirectUrl')->andReturnSelf();
+        $provider->shouldReceive('user')->andReturn($googleUser);
+        Socialite::shouldReceive('driver')->with('google')->andReturn($provider);
+
+        $this->get(route('google.callback'))->assertRedirect(route('subjects.index'));
+
+        $this->assertAuthenticatedAs(User::where('email', 'gee@example.com')->firstOrFail());
     }
 
     public function test_login_is_rate_limited_after_repeated_attempts(): void
@@ -191,5 +231,23 @@ class WebAuthTest extends TestCase
         }
 
         $attempt()->assertStatus(429);
+    }
+
+    /** With database sessions, a squatter's open browser sessions end when Google proves the owner. */
+    public function test_proving_an_unconfirmed_address_ends_the_squatters_sessions(): void
+    {
+        config(['session.driver' => 'database']);
+        $squatter = User::factory()->unverified()->create(['email' => 'gee@example.com']);
+        DB::table('sessions')->insert(['id' => 'squatter-session', 'user_id' => $squatter->id, 'payload' => '', 'last_activity' => time()]);
+
+        $googleUser = Mockery::mock(\Laravel\Socialite\Contracts\User::class);
+        $googleUser->shouldReceive('getEmail')->andReturn('gee@example.com');
+        $googleUser->shouldReceive('getName')->andReturn('Gee');
+        $googleUser->shouldReceive('getAvatar')->andReturn(null);
+
+        app(AuthService::class)->handleGoogleLogin($googleUser);
+
+        $this->assertDatabaseMissing('sessions', ['id' => 'squatter-session']);
+        $this->assertNull($squatter->fresh()->password);
     }
 }

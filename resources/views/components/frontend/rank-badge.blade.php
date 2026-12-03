@@ -6,8 +6,8 @@
     // icon as well, so the order reads with any colour-vision profile and in
     // print.
     $podium = [
-        1 => ['tone' => 'border-accent/50 bg-accent/12 text-accent', 'icon' => 'military_tech'],
-        2 => ['tone' => 'border-primary/45 bg-primary/10 text-primary', 'icon' => 'workspace_premium'],
+        1 => ['tone' => 'border-accent/50 bg-accent/8 text-accent', 'icon' => 'military_tech'],
+        2 => ['tone' => 'border-primary/45 bg-primary/8 text-primary', 'icon' => 'workspace_premium'],
         3 => ['tone' => 'border-border-strong bg-surface-muted/60 text-foreground', 'icon' => 'workspace_premium'],
     ][$rank] ?? null;
 @endphp

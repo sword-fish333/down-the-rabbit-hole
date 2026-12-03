@@ -82,6 +82,25 @@ class RankingTest extends TestCase
         return Conversation::create(['subject' => $title, 'title' => $title]);
     }
 
+    /**
+     * The boards are cached: XP earned inside the window waits for it to pass,
+     * while a change in who stands on them (forgetBoards) shows at once. A
+     * board that silently recomputed on every view would hide its own cost.
+     */
+    public function test_a_board_is_served_from_cache_until_its_population_changes(): void
+    {
+        $this->learner('First', $this->layers(1));
+        $this->assertCount(1, $this->rankings()->board(RankingService::BOARD_XP, RankingService::PERIOD_ALL));
+
+        $this->learner('Second', $this->layers(2));
+        $this->assertCount(1, $this->rankings()->board(RankingService::BOARD_XP, RankingService::PERIOD_ALL));
+
+        $this->rankings()->forgetBoards();
+
+        $board = $this->rankings()->board(RankingService::BOARD_XP, RankingService::PERIOD_ALL);
+        $this->assertSame(['Second', 'First'], $board->map(fn (array $row) => $row['user']->first_name)->all());
+    }
+
     public function test_each_board_ranks_by_its_own_measure(): void
     {
         $topology = $this->subject('Topology');
@@ -299,5 +318,22 @@ class RankingTest extends TestCase
 
         $this->get(route('rankings.index'))->assertRedirect(route('login'));
         $this->get(route('learners.show', $user))->assertRedirect(route('login'));
+    }
+
+    /** Moderation does not wait for the cache: leaving or being blocked takes effect on the next read. */
+    public function test_a_cached_board_never_shows_someone_who_left_or_was_blocked(): void
+    {
+        $leaves = $this->learner('Leaves', $this->layers(2));
+        $blocked = $this->learner('Blocked', $this->layers(1));
+        $this->learner('Stays', $this->layers(3));
+
+        $this->assertCount(3, $this->rankings()->board(RankingService::BOARD_XP, RankingService::PERIOD_ALL));
+
+        $leaves->update(['ranked' => false]);
+        $blocked->update(['enabled' => false]);
+
+        $board = $this->rankings()->board(RankingService::BOARD_XP, RankingService::PERIOD_ALL);
+        $this->assertSame(['Stays'], $board->map(fn (array $row) => $row['user']->first_name)->all());
+        $this->assertSame(1, $board->first()['rank']);
     }
 }

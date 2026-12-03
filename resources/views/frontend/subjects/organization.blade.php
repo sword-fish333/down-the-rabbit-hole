@@ -37,7 +37,7 @@
                 <span class="sr-only">{{ __('frontend.subjects.tree-search-label') }}</span>
                 <input type="search" data-tree-search autocomplete="off" maxlength="120"
                        placeholder="{{ __('frontend.subjects.tree-search-placeholder') }}"
-                       class="min-w-0 flex-1 border-0 bg-transparent text-base/5 text-foreground placeholder:text-foreground-muted/70 focus:outline-none sm:text-sm">
+                       class="min-w-0 flex-1 border-0 bg-transparent text-base/5 text-foreground placeholder:text-foreground-muted focus:outline-none sm:text-sm">
             </label>
 
             <form method="POST" action="{{ route('subjects.folders.store') }}"
@@ -48,7 +48,7 @@
                     <input id="dth-folder-name" type="text" name="name" required maxlength="80"
                            data-new-folder-name
                            placeholder="{{ __('frontend.subjects.folder-name') }}"
-                           class="w-44 rounded-xl border border-border-strong bg-surface/60 px-3 py-2 text-base/5 text-foreground placeholder:text-foreground-muted/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm">
+                           class="w-44 rounded-xl border border-border-strong bg-surface/60 px-3 py-2 text-base/5 text-foreground placeholder:text-foreground-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm">
                     <input type="hidden" name="parent_id" value="" data-new-folder-parent>
                     <button type="submit"
                             class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground transition duration-(--motion-feedback) ease-(--ease-snap) hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -105,7 +105,7 @@
             </p>
         </section>
 
-        <p class="mt-3 flex items-start gap-1.5 text-xs leading-relaxed text-foreground-muted/80">
+        <p class="mt-3 flex items-start gap-1.5 text-xs leading-relaxed text-foreground-muted">
             <span class="material-symbols-outlined mt-px text-[1rem]" aria-hidden="true">info</span>
             {{ __('frontend.subjects.tree-note') }}
         </p>

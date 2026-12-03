@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -14,6 +15,10 @@ use Symfony\Component\HttpFoundation\Response;
  * phone), the same choice from a previous visit on this browser (cookie), and
  * finally the browser's own `Accept-Language` — so a Romanian visitor lands on
  * a Romanian page without ever finding the switcher, which is the whole point.
+ *
+ * An API request has no session and sends no cookie, so it falls straight
+ * through to the account (resolved from its bearer token) and then to its
+ * `Accept-Language`.
  *
  * The admin panel is deliberately excluded: it is an internal tool with one
  * audience, and translating it would double the copy for nobody's benefit.
@@ -47,8 +52,8 @@ class SetLocale
             return $next($request);
         }
 
-        $chosen = $request->session()->get('locale')
-            ?? $request->user()?->locale
+        $chosen = ($request->hasSession() ? $request->session()->get('locale') : null)
+            ?? $this->learner($request)?->locale
             ?? $request->cookie('locale');
 
         // getPreferredLanguage() falls back to the first code it was given, so
@@ -58,5 +63,15 @@ class SetLocale
             : $request->getPreferredLanguage(static::codes()));
 
         return $next($request);
+    }
+
+    /**
+     * Whoever is signed in: the session's learner on the web, the bearer token's
+     * on the API — including on its public routes, where an app still sends the
+     * token and the account's language should still answer.
+     */
+    private function learner(Request $request): ?User
+    {
+        return $request->user() ?? ($request->bearerToken() ? $request->user('sanctum') : null);
     }
 }

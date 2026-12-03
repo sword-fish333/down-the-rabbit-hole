@@ -32,14 +32,17 @@
     <x-admin.ui.filters :action="route('admin.conversation.index')"
                         :placeholder="__('admin/frontend.conversations.search')">
         <x-admin.ui.select name="status" class="sm:w-48" :value="request('status')"
+                           :aria-label="__('admin/frontend.conversations.field.status')"
                            :placeholder="__('admin/frontend.general.all-statuses')"
                            :options="collect(Conversation::STATUSES)->mapWithKeys(fn ($s) => [$s => __('admin/frontend.conversations.status.'.$s)])->all()" />
 
         <x-admin.ui.select name="mode" class="sm:w-48" :value="request('mode')"
+                           :aria-label="__('admin/frontend.conversations.field.mode')"
                            :placeholder="__('admin/frontend.conversations.all-modes')"
                            :options="LearningMode::query()->ordered()->pluck('name', 'id')->all()" />
 
         <x-admin.ui.select name="approach" class="sm:w-48" :value="request('approach')"
+                           :aria-label="__('admin/frontend.conversations.field.approach')"
                            :placeholder="__('admin/frontend.conversations.all-approaches')"
                            :options="collect(Conversation::APPROACHES)->mapWithKeys(fn ($a) => [$a => __('admin/frontend.conversations.approach.'.$a)])->all()" />
     </x-admin.ui.filters>
@@ -83,7 +86,8 @@
                                 @endif
 
                                 @if ($conversation->isShared())
-                                    <span class="inline-flex items-center gap-1.5 text-warning">
+                                    {{-- The badge's pairing: amber is a fill in daylight, too light to read as text. --}}
+                                    <span class="inline-flex items-center gap-1.5 text-warning-foreground dark:text-warning">
                                         <x-admin.icon name="public" class="text-sm" />
                                         {{ __('admin/frontend.conversations.public') }}
                                     </span>

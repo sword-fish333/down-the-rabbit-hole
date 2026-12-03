@@ -1,4 +1,11 @@
-@php($activeTab = session('active_profile_tab', 'record'))
+{{-- A successful save flashes the tab it came from. A form that failed
+     validation flashes nothing (it never reached the controller), so the page
+     opens the tab whose fields hold the errors instead. --}}
+@php($activeTab = session('active_profile_tab') ?? match (true) {
+    $errors->hasAny(['current_password', 'password']) => 'password',
+    $errors->any() => 'profile',
+    default => 'record',
+})
 
 <x-frontend.layout :title="__('frontend.profile.title')" :active-tab="$activeTab" shell>
     <section class="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
@@ -30,10 +37,10 @@
                         <span class="material-symbols-outlined text-[0.95rem] text-primary" aria-hidden="true">bolt</span>
                         {{ __('frontend.profile.xp', ['xp' => number_format($user->xp)]) }}
                     </span>
-                    @if ($streak && $streak->current_count > 0)
+                    @if ($streak?->currentDays())
                         <span class="inline-flex items-center gap-1.5">
                             <span class="material-symbols-outlined text-[0.95rem] text-accent" aria-hidden="true">local_fire_department</span>
-                            {{ trans_choice('frontend.navbar.descent-days', $streak->current_count, ['count' => $streak->current_count]) }}
+                            {{ trans_choice('frontend.navbar.descent-days', $streak->currentDays(), ['count' => $streak->currentDays()]) }}
                         </span>
                     @endif
                 </p>
@@ -159,7 +166,7 @@
 
             {{-- No time-on-site number and no badge wall. This is the whole
                  gamification surface, and it is all outcome-based. --}}
-            <p class="mt-6 text-xs leading-relaxed text-foreground-muted/80">{{ __('frontend.profile.record.note') }}</p>
+            <p class="mt-6 text-xs leading-relaxed text-foreground-muted">{{ __('frontend.profile.record.note') }}</p>
         </div>
 
         {{-- ---- Details ------------------------------------------------ --}}
@@ -199,8 +206,11 @@
 
             <form method="POST" action="{{ route('profile.update-password') }}" class="mt-6 space-y-5">
                 @csrf
-                <x-frontend.text-field name="current_password" type="password" :label="__('frontend.profile.current-password')"
-                                       icon="lock" required autocomplete="current-password" />
+                {{-- An account opened with Google has no password yet: this sets the first one. --}}
+                @if ($user->password !== null)
+                    <x-frontend.text-field name="current_password" type="password" :label="__('frontend.profile.current-password')"
+                                           icon="lock" required autocomplete="current-password" />
+                @endif
                 <x-frontend.text-field name="password" type="password" :label="__('frontend.profile.new-password')"
                                        icon="key" required autocomplete="new-password"
                                        :hint="__('frontend.auth.password-hint')" />

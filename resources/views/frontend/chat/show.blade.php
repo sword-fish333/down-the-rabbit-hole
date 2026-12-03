@@ -240,7 +240,7 @@
                                           aria-keyshortcuts="Meta+Enter Control+Enter Alt+Enter"
                                           aria-describedby="dth-proof-shortcut"
                                           placeholder="{{ __('frontend.chat.proof-placeholder') }}"
-                                          class="dth-autogrow block w-full resize-none border-0 bg-transparent px-3 py-2 text-base text-foreground placeholder:text-foreground-muted/70 focus:outline-none"></textarea>
+                                          class="dth-autogrow block w-full resize-none border-0 bg-transparent px-3 py-2 text-base text-foreground placeholder:text-foreground-muted focus:outline-none"></textarea>
 
                                 <x-frontend.submit-shortcut id="dth-proof-shortcut" class="px-3 pt-1" />
 
@@ -283,7 +283,7 @@
                                 <span class="material-symbols-outlined text-[1.15rem]" aria-hidden="true">auto_stories</span>
                                 {{ __('frontend.approach.teach-cta') }}
                             </button>
-                            <p class="mt-1.5 text-xs text-foreground-muted/80">{{ __('frontend.approach.teach-hint') }}</p>
+                            <p class="mt-1.5 text-xs text-foreground-muted">{{ __('frontend.approach.teach-hint') }}</p>
                         </div>
 
                         {{-- Progressive disclosure: stuck? These re-teach the SAME
@@ -398,7 +398,7 @@
                     <h2 id="dth-concepts-heading" class="dth-coord mb-3">{{ __('frontend.chat.concepts') }}</h2>
 
                     @if ($concepts->isEmpty())
-                        <p class="text-xs leading-relaxed text-foreground-muted/80">{{ __('frontend.chat.concepts-empty') }}</p>
+                        <p class="text-xs leading-relaxed text-foreground-muted">{{ __('frontend.chat.concepts-empty') }}</p>
                     @else
                         <div class="flex flex-wrap gap-1.5">
                             @foreach ($concepts as $concept)

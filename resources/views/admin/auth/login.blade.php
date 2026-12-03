@@ -2,7 +2,7 @@
     <div class="flex min-h-screen">
 
         {{-- Brand panel (desktop only) --}}
-        <div class="relative hidden w-1/2 flex-col justify-between overflow-hidden p-12 text-white lg:flex">
+        <aside class="relative hidden w-1/2 flex-col justify-between overflow-hidden p-12 text-white lg:flex">
             <div class="absolute inset-0 bg-gradient-to-br from-wave-700 via-wave-800 to-wave-950"></div>
             <div class="absolute -top-24 -right-24 h-80 w-80 rounded-full bg-foam-400/20 blur-3xl"></div>
             <div class="absolute -bottom-24 -left-10 h-72 w-72 rounded-full bg-sand-400/20 blur-3xl"></div>
@@ -32,10 +32,10 @@
             <p class="relative text-xs text-white/50">
                 &copy; {{ date('Y') }} {{ config('app.name') }}. {{ __('admin/frontend.general.all-rights-reserved') }}
             </p>
-        </div>
+        </aside>
 
         {{-- Form panel --}}
-        <div class="flex w-full flex-col justify-center px-6 py-12 sm:px-12 lg:w-1/2 lg:px-20">
+        <main class="flex w-full flex-col justify-center px-6 py-12 sm:px-12 lg:w-1/2 lg:px-20">
             <div class="mx-auto w-full max-w-md">
 
                 <x-admin.brand class="mb-8 lg:hidden"
@@ -101,6 +101,6 @@
                     {{ __('admin/frontend.auth.continue-with-google') }}
                 </a>
             </div>
-        </div>
+        </main>
     </div>
 </x-admin.guest-layout>

@@ -3,9 +3,8 @@
 namespace App\Http\Controllers\FrontEnd;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\RankingRequest;
 use App\Services\Gamification\RankingService;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -19,15 +18,10 @@ class RankingController extends Controller
 {
     public function __construct(private readonly RankingService $rankings) {}
 
-    public function index(Request $request): View
+    public function index(RankingRequest $request): View
     {
-        $validated = $request->validate([
-            'board' => ['nullable', Rule::in(RankingService::BOARDS)],
-            'period' => ['nullable', Rule::in(RankingService::PERIODS)],
-        ]);
-
-        $board = $validated['board'] ?? RankingService::BOARD_XP;
-        $period = $validated['period'] ?? RankingService::PERIOD_ALL;
+        $board = $request->validated('board') ?? RankingService::BOARD_XP;
+        $period = $request->validated('period') ?? RankingService::PERIOD_ALL;
         $user = $request->user();
 
         return view('frontend.rankings.index', [

@@ -80,6 +80,31 @@ class SubjectFolderService
     }
 
     /**
+     * Rename, reparent, or both — a drop and a rename are the same mutation. A
+     * `parent_id` key is a move, even when null (the top of the tree); a filled
+     * `name` is a rename. The move is checked first, so a refused move renames
+     * nothing.
+     *
+     * @param  array{name?: string|null, parent_id?: int|string|null}  $changes
+     */
+    public function update(SubjectFolder $folder, array $changes): ValidationService
+    {
+        if (array_key_exists('parent_id', $changes)) {
+            $moved = $this->move($folder, $changes['parent_id']);
+
+            if (! $moved->isSuccessfulCheck()) {
+                return $moved;
+            }
+        }
+
+        if (filled($changes['name'] ?? null)) {
+            $folder->update(['name' => $changes['name']]);
+        }
+
+        return $this->successfulCheck();
+    }
+
+    /**
      * Reparent a folder. Refuses the two moves that would corrupt the tree:
      * into itself or one of its own descendants, and past the depth cap.
      */

@@ -78,11 +78,11 @@
                     aria-keyshortcuts="Meta+Enter Control+Enter Alt+Enter"
                     aria-describedby="dth-prompt-hint dth-prompt-shortcut"
                     placeholder="{{ __('frontend.home.placeholder') }}"
-                    class="dth-autogrow block w-full resize-none border-0 bg-transparent px-4 py-3 text-base text-foreground placeholder:text-foreground-muted/70 focus:outline-none">{{ old('prompt') }}</textarea>
+                    class="dth-autogrow block w-full resize-none border-0 bg-transparent px-4 py-3 text-base text-foreground placeholder:text-foreground-muted focus:outline-none">{{ old('prompt') }}</textarea>
 
                 <div class="flex flex-col gap-3 px-2 pb-1 pt-2 sm:flex-row sm:items-center sm:justify-between">
                     <div class="min-w-0 text-left">
-                        <p id="dth-prompt-hint" class="flex items-center gap-1.5 font-mono text-xs text-foreground-muted/70">
+                        <p id="dth-prompt-hint" class="flex items-center gap-1.5 font-mono text-xs text-foreground-muted">
                             <span class="material-symbols-outlined text-[1rem] text-success" aria-hidden="true">link</span>
                             {{ __('frontend.home.composer-hint') }}
                         </p>

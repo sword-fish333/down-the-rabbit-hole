@@ -83,6 +83,7 @@ return [
         'password_confirmation' => 'confirmarea parolei',
         'current_password' => 'parola actuală',
         'profile_image' => 'poza de profil',
+        'profile_img' => 'poza de profil',
         'prompt' => 'subiect',
         'answer' => 'răspuns',
         'self_rating' => 'nivelul tău de încredere',

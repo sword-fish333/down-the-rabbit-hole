@@ -312,7 +312,12 @@
             var form = root.querySelector('[data-rename-form="' + rename.getAttribute('data-rename-folder') + '"]');
             if (form) {
                 form.hidden = !form.hidden;
-                if (!form.hidden) form.querySelector('input[name="name"]').focus();
+                if (!form.hidden) {
+                    // The form lives inside the folder's <details>: on a closed
+                    // folder it would be revealed nowhere.
+                    form.closest('details').open = true;
+                    form.querySelector('input[name="name"]').focus();
+                }
             }
             return;
         }

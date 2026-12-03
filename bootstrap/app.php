@@ -2,16 +2,23 @@
 
 use App\Http\Middleware\AdminAuthMiddleware;
 use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\VerifyApiToken;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Support\Facades\Route;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         api: __DIR__.'/../routes/api.php',
+        // Versioned from the first release: an installed app cannot be made to
+        // update, so a breaking change ships as /api/v2 beside this one.
+        apiPrefix: 'api/v1',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         then: function () {
@@ -22,6 +29,18 @@ return Application::configure(basePath: dirname(__DIR__))
         // Appended, not prepended: the locale is read from the session, so it
         // has to run after the session is started.
         $middleware->web(append: [SetLocale::class]);
+
+        // The app's secret is checked before anything else an API request can
+        // trigger. SetLocale is appended, so it runs after `auth:sanctum` (the
+        // framework sorts authentication ahead of the group) and can read the
+        // language off the learner's account.
+        $middleware->api(prepend: [VerifyApiToken::class], append: [SetLocale::class]);
+        $middleware->throttleApi();
+
+        // ...and before route-model binding, on both stacks. A record that does
+        // not exist and one that is not yours must answer the same 404 — in the
+        // same language too, or the language would tell them apart.
+        $middleware->prependToPriorityList(SubstituteBindings::class, SetLocale::class);
 
         $middleware->alias([
             'admin.auth' => AdminAuthMiddleware::class,
@@ -36,4 +55,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*'),
         );
+
+        // A missing record would otherwise answer with Laravel's own message,
+        // which names the model class and the id that was asked for.
+        $exceptions->render(function (NotFoundHttpException $e, Request $request) {
+            if ($request->is('api/*') && $e->getPrevious() instanceof ModelNotFoundException) {
+                return response()->json(['message' => __('frontend.general.not-found')], 404);
+            }
+        });
     })->create();

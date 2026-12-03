@@ -13,6 +13,14 @@ return [
         'cancel' => 'Cancel',
         'submit-shortcut' => 'Enter starts a new line. Command, Control, or Option plus Enter submits the form.',
         'submit-shortcut-visual' => 'Enter = new line · ⌘ / Ctrl / Option + Enter = submit',
+        'not-found' => 'Not found.',
+    ],
+
+    // The API's own answers. The rest of what it says comes from the groups
+    // below, so an app and the web word a refusal the same way.
+    'api' => [
+        'unavailable' => 'That isn’t available right now.',
+        'invalid-token' => 'This app isn’t allowed to call the API.',
     ],
 
     'navbar' => [
@@ -271,6 +279,9 @@ return [
         'folder-name' => 'Folder name',
         'folder-root' => 'Move to the top level',
         'new-subfolder' => 'New folder inside this one',
+        'new-subfolder-in' => 'New folder inside “:name”',
+        'rename-folder' => 'Rename “:name”',
+        'delete-named-folder' => 'Delete folder “:name”',
         'rename' => 'Rename',
         'save' => 'Save',
         'delete-folder' => 'Delete folder',
@@ -394,7 +405,6 @@ return [
         'update-password' => 'Update password',
         'updated' => 'Your details have been saved.',
         'password-updated' => 'Your password has been changed.',
-        'password-incorrect' => 'Your current password is incorrect.',
         'avatar-updated' => 'Your photo has been updated.',
         'error' => 'Something went wrong. Please try again.',
         'record' => [

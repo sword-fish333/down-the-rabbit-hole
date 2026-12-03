@@ -68,6 +68,18 @@ class ValidationService
     }
 
     /**
+     * Abort the request with this check's status and first error, if it failed.
+     * The bridge for a caller that answers a failed check with an HTTP error
+     * rather than a redirect — the API.
+     */
+    public function orAbort(): static
+    {
+        abort_unless($this->success, $this->status(), $this->getFirstError());
+
+        return $this;
+    }
+
+    /**
      * @param  array<string, mixed>  $items
      */
     public function addValidatedItems(array $items): static

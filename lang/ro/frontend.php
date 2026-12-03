@@ -41,6 +41,14 @@ return [
         'cancel' => 'Anulează',
         'submit-shortcut' => 'Enter trece pe rândul următor. Command, Control sau Option plus Enter trimite formularul.',
         'submit-shortcut-visual' => 'Enter = rând nou · ⌘ / Ctrl / Option + Enter = trimite',
+        'not-found' => 'Nu a fost găsit.',
+    ],
+
+    // The API's own answers. The rest of what it says comes from the groups
+    // below, so an app and the web word a refusal the same way.
+    'api' => [
+        'unavailable' => 'Momentan nu este disponibil.',
+        'invalid-token' => 'Această aplicație nu are acces la API.',
     ],
 
     'navbar' => [
@@ -293,6 +301,9 @@ return [
         'folder-name' => 'Numele dosarului',
         'folder-root' => 'Mută la primul nivel',
         'new-subfolder' => 'Dosar nou în acesta',
+        'new-subfolder-in' => 'Dosar nou în „:name”',
+        'rename-folder' => 'Redenumește „:name”',
+        'delete-named-folder' => 'Șterge dosarul „:name”',
         'rename' => 'Redenumește',
         'save' => 'Salvează',
         'delete-folder' => 'Șterge dosarul',
@@ -421,7 +432,6 @@ return [
         'update-password' => 'Actualizează parola',
         'updated' => 'Detaliile tale au fost salvate.',
         'password-updated' => 'Parola ta a fost schimbată.',
-        'password-incorrect' => 'Parola actuală este greșită.',
         'avatar-updated' => 'Poza ta a fost actualizată.',
         'error' => 'Ceva nu a mers. Încearcă din nou.',
         'record' => [

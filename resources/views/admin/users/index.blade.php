@@ -4,6 +4,7 @@
 
     <x-admin.ui.filters :action="route('admin.user.index')" :placeholder="__('admin/frontend.users.search')">
         <x-admin.ui.select name="status" class="sm:w-44" :value="request('status')"
+                           :aria-label="__('admin/frontend.users.col-status')"
                            :placeholder="__('admin/frontend.general.all-statuses')"
                            :options="['enabled' => __('admin/frontend.general.enabled'), 'disabled' => __('admin/frontend.general.disabled')]" />
     </x-admin.ui.filters>

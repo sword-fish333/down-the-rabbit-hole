@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * A single turn in a descent. Only real user/assistant turns are stored — the
@@ -52,6 +53,12 @@ class Message extends Model
     public function conversation(): BelongsTo
     {
         return $this->belongsTo(Conversation::class);
+    }
+
+    /** The verdict on this turn, when it is a learner's answer to a checkpoint. */
+    public function checkpointAttempt(): HasOne
+    {
+        return $this->hasOne(CheckpointAttempt::class);
     }
 
     protected function casts(): array

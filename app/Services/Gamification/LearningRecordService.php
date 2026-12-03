@@ -6,6 +6,7 @@ use App\Models\Concept;
 use App\Models\Conversation;
 use App\Models\User;
 use App\Models\XpEvent;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 
 /**
  * What a learner has actually earned — the numbers behind the profile, the
@@ -42,6 +43,22 @@ class LearningRecordService
     public function deepestDive(User $user): ?Conversation
     {
         return $user->conversations()->deepestFirst()->latest('updated_at')->first();
+    }
+
+    /**
+     * The descents this learner chose to publish, deepest first — already
+     * public by their own hand, so their record exposes nothing new.
+     *
+     * @return EloquentCollection<int, Conversation>
+     */
+    public function published(User $user, int $limit = 6): EloquentCollection
+    {
+        return $user->conversations()
+            ->filtered(Conversation::FILTER_SHARED)
+            ->deepestFirst()
+            ->latest('shared_at')
+            ->limit($limit)
+            ->get();
     }
 
     /**

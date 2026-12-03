@@ -431,7 +431,7 @@ learner starts reading or writing.
 
 ## 9. Status & roadmap
 
-Legend: ✅ done · 🟡 in progress · ⬜ todo. **115 tests, all offline** (`FakeLlmClient`, `Http::fake`) —
+Legend: ✅ done · 🟡 in progress · ⬜ todo. **212 tests, all offline** (`FakeLlmClient`, `Http::fake`) —
 no test touches the network.
 
 ### Stage 0 — the descent loop
@@ -465,6 +465,7 @@ no test touches the network.
 | ✅ | Localisation — EN + RO interface, `Accept-Language` negotiation, per-subject teaching language |
 | ✅ | The reference desk — `/methods`, entries written once per language, hand-checked reading lists |
 | ✅ | Survey — SQ3R's first step for a linked subject: the page mapped before layer 00, no depth, no checkpoint |
+| ✅ | API v1 for our own apps — full web parity on Sanctum device tokens, a fail-closed `Dth-Token` gate, Google ID-token sign-in |
 | ⬜ | Locale-prefixed URLs + `hreflang`, when non-English organic traffic justifies it |
 | 🟡 | Source chunking + citations — `source_chunks`, locators, FTS retrieval, `evidence` in the schema |
 | ⬜ | Document/PDF upload |

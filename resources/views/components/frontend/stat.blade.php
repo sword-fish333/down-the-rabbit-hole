@@ -24,6 +24,6 @@
     </div>
     <p class="mt-2 font-display text-2xl font-semibold tabular-nums text-foreground">{{ $value }}</p>
     @if ($hint)
-        <p class="mt-1 text-xs text-foreground-muted/80">{{ $hint }}</p>
+        <p class="mt-1 text-xs text-foreground-muted">{{ $hint }}</p>
     @endif
 </div>

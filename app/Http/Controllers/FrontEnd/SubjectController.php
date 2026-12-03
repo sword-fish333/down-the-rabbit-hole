@@ -3,13 +3,15 @@
 namespace App\Http\Controllers\FrontEnd;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\DestroySubjectsRequest;
+use App\Http\Requests\FileSubjectRequest;
+use App\Http\Requests\SubjectLibraryRequest;
 use App\Models\Conversation;
 use App\Services\Chat\MasteryService;
 use App\Services\Chat\SubjectFolderService;
 use App\Services\Chat\SubjectLibraryService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 /**
@@ -28,26 +30,23 @@ class SubjectController extends Controller
         private readonly SubjectFolderService $folders,
     ) {}
 
-    public function index(Request $request): View
+    public function index(SubjectLibraryRequest $request): View
     {
-        $validated = $request->validate([
-            'q' => 'nullable|string|max:120',
-            'filter' => ['nullable', Rule::in(Conversation::FILTERS)],
-            'cursor' => 'nullable|string|max:255',
-            'fragment' => 'nullable|boolean',
-        ]);
-
         $subjects = $this->library->page(
             auth()->id(),
-            $validated['q'] ?? null,
-            $validated['filter'] ?? null,
-            $validated['cursor'] ?? null,
+            $request->validated('q'),
+            $request->validated('filter'),
+            $request->validated('cursor'),
         );
+
+        // The no-JavaScript "next page" link must keep the search and the filter,
+        // or it pages through a list the cursor was never computed for.
+        $subjects->appends($request->safe()->only(['q', 'filter']));
 
         $data = [
             'subjects' => $subjects,
-            'search' => $validated['q'] ?? '',
-            'filter' => $validated['filter'] ?? Conversation::FILTER_ALL,
+            'search' => $request->validated('q') ?? '',
+            'filter' => $request->validated('filter') ?? Conversation::FILTER_ALL,
         ];
 
         // The infinite-scroll and live-search paths both want rows, not chrome.
@@ -57,22 +56,17 @@ class SubjectController extends Controller
     }
 
     /** Remove a selection. Ownership is enforced inside the delete itself. */
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(DestroySubjectsRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'ids' => 'required|array|min:1',
-            'ids.*' => 'integer',
-        ]);
-
-        $deleted = $this->library->delete($request->user(), $validated['ids']);
+        $deleted = $this->library->delete($request->user(), $request->validated('ids'));
 
         return back()->with('success', trans_choice('frontend.subjects.deleted', $deleted, ['count' => $deleted]));
     }
 
     /** Publish or unpublish a subject as a read-only page. */
-    public function share(Request $request, Conversation $conversation): RedirectResponse
+    public function share(Conversation $conversation): RedirectResponse
     {
-        $this->authorizeOwner($conversation);
+        Gate::authorize('update', $conversation);
 
         if ($conversation->isShared()) {
             $conversation->unshare();
@@ -88,13 +82,11 @@ class SubjectController extends Controller
     }
 
     /** Drag-and-drop target: file this subject into a folder, or out of one. */
-    public function file(Request $request, Conversation $conversation): RedirectResponse
+    public function file(FileSubjectRequest $request, Conversation $conversation): RedirectResponse
     {
-        $this->authorizeOwner($conversation);
+        Gate::authorize('update', $conversation);
 
-        $validated = $request->validate(['folder_id' => 'nullable|integer']);
-
-        $result = $this->folders->fileSubject($conversation, $validated['folder_id'] ?? null);
+        $result = $this->folders->fileSubject($conversation, $request->validated('folder_id'));
 
         return $result->isSuccessfulCheck()
             ? back()->with('success', __('frontend.subjects.filed'))
@@ -108,10 +100,7 @@ class SubjectController extends Controller
      */
     public function shared(string $token, MasteryService $mastery): View
     {
-        $conversation = Conversation::query()
-            ->where('share_token', $token)
-            ->with(['user:id,first_name,last_name,name', 'learningMode', 'sources'])
-            ->firstOrFail();
+        $conversation = $this->library->shared($token);
 
         return view('frontend.subjects.shared', [
             'conversation' => $conversation,
@@ -119,11 +108,5 @@ class SubjectController extends Controller
             'concepts' => $conversation->concepts()->orderBy('first_seen_depth')->orderBy('name')->get(),
             'mastery' => $mastery->tally($conversation),
         ]);
-    }
-
-    /** 404 rather than 403: whether another learner's subject exists is not public. */
-    private function authorizeOwner(Conversation $conversation): void
-    {
-        abort_unless($conversation->user_id === auth()->id(), 404);
     }
 }

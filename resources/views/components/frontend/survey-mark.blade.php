@@ -11,7 +11,7 @@
     </span>
 
     <a href="{{ route('methods.show', 'sq3r') }}" target="_blank" rel="noopener"
-       class="normal-case tracking-normal text-foreground-muted/85 underline decoration-border underline-offset-4 transition duration-(--motion-feedback) hover:text-foreground hover:decoration-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+       class="normal-case tracking-normal text-foreground-muted underline decoration-border underline-offset-4 transition duration-(--motion-feedback) hover:text-foreground hover:decoration-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         {{ __('frontend.methods.link', ['name' => __('frontend.methods.items.sq3r.name')]) }}
     </a>
 </p>

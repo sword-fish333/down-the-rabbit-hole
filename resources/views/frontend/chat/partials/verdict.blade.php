@@ -61,7 +61,7 @@
                             </span>
                             <span class="sr-only">— {{ ($criterion['met'] ?? false) ? __('frontend.chat.criterion-met') : __('frontend.chat.criterion-unmet') }}</span>
                             @if (filled($criterion['note'] ?? null))
-                                <span class="block text-xs text-foreground-muted/80">{{ $criterion['note'] }}</span>
+                                <span class="block text-xs text-foreground-muted">{{ $criterion['note'] }}</span>
                             @endif
                         </span>
                     </li>

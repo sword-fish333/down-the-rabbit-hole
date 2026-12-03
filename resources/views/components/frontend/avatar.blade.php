@@ -11,7 +11,7 @@
          {{ $attributes->class([$size, 'shrink-0 rounded-full object-cover ring-1 ring-border/60']) }}>
 @else
     <span aria-hidden="true"
-          {{ $attributes->class([$size, $text, 'grid shrink-0 place-items-center rounded-full bg-primary/12 font-semibold text-primary ring-1 ring-primary/25']) }}>
+          {{ $attributes->class([$size, $text, 'grid shrink-0 place-items-center rounded-full bg-primary/8 font-semibold text-primary ring-1 ring-primary/25']) }}>
         {{ $user->initials() }}
     </span>
 @endif

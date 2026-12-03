@@ -55,7 +55,7 @@
                         'mastered' => $record['mastered'],
                         'deepest' => $record['deepest'],
                         'surfaced' => $record['surfaced'],
-                        'streak' => $streak?->current_count ?? 0,
+                        'streak' => $streak?->currentDays() ?? 0,
                         'longest-streak' => $streak?->longest_count ?? 0,
                     ] as $key => $value)
                         <div class="flex items-center justify-between gap-3">

@@ -85,7 +85,7 @@
                      Off the app shell the bar also carries the wordmark and the
                      Subjects link, so there it waits for `xl`: from 640px it
                      pushed a signed-in learner's bar past the screen edge. --}}
-                @if ($user->streak && $user->streak->current_count > 0)
+                @if ($user->streak?->currentDays())
                     <span @class([
                               'hidden items-center gap-1.5 rounded-full border border-accent/30 bg-accent/8 px-3 py-1 font-mono text-xs text-accent',
                               'sm:inline-flex' => $shell,
@@ -93,7 +93,7 @@
                           ])
                           title="{{ __('frontend.navbar.streak-title') }}">
                         <span class="material-symbols-outlined text-[1rem]" aria-hidden="true">local_fire_department</span>
-                        {{ trans_choice('frontend.navbar.descent-days', $user->streak->current_count, ['count' => $user->streak->current_count]) }}
+                        {{ trans_choice('frontend.navbar.descent-days', $user->streak->currentDays(), ['count' => $user->streak->currentDays()]) }}
                     </span>
                 @endif
             @endauth

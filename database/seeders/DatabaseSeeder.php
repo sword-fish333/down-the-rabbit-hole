@@ -19,6 +19,12 @@ class DatabaseSeeder extends Seeder
         // Content first: a hole started before the modes exist has none to pick.
         $this->call(LearningModeSeeder::class);
 
+        // Demo accounts with known passwords exist only where nobody real signs
+        // in. The first real admin comes from AdminSeeder.
+        if (! app()->environment(['local', 'testing'])) {
+            return;
+        }
+
         User::factory()->create([
             'first_name' => 'Test',
             'last_name' => 'User',

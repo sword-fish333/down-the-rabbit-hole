@@ -49,7 +49,7 @@
                         'text-muted-foreground hover:text-foreground' => $activeTab !== $tab,
                     ])>
                     <x-admin.icon :name="$icon" class="text-lg" />
-                    <span class="hidden sm:inline">{{ __('admin/frontend.profile.tab-'.$tab) }}</span>
+                    <span class="sr-only sm:not-sr-only">{{ __('admin/frontend.profile.tab-'.$tab) }}</span>
                 </button>
             @endforeach
         </div>

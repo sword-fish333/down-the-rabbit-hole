@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\FrontEnd;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreFolderRequest;
+use App\Http\Requests\UpdateFolderRequest;
 use App\Models\SubjectFolder;
 use App\Services\Chat\SubjectFolderService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 /**
@@ -25,14 +27,9 @@ class SubjectFolderController extends Controller
         return view('frontend.subjects.organization', $this->folders->tree(auth()->id()));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreFolderRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:80',
-            'parent_id' => 'nullable|integer',
-        ]);
-
-        $result = $this->folders->create($request->user(), $validated['name'], $validated['parent_id'] ?? null);
+        $result = $this->folders->create($request->user(), $request->validated('name'), $request->validated('parent_id'));
 
         return $result->isSuccessfulCheck()
             ? back()->with('success', __('frontend.subjects.folder-created'))
@@ -40,28 +37,15 @@ class SubjectFolderController extends Controller
     }
 
     /** Rename, reparent, or both — a drop and a rename are the same mutation. */
-    public function update(Request $request, SubjectFolder $folder): RedirectResponse
+    public function update(UpdateFolderRequest $request, SubjectFolder $folder): RedirectResponse
     {
-        $this->authorizeOwner($folder);
+        Gate::authorize('update', $folder);
 
-        $validated = $request->validate([
-            'name' => 'nullable|string|max:80',
-            'parent_id' => 'nullable|integer',
-        ]);
+        $result = $this->folders->update($folder, $request->validated());
 
-        if ($request->has('parent_id')) {
-            $result = $this->folders->move($folder, $validated['parent_id'] ?? null);
-
-            if (! $result->isSuccessfulCheck()) {
-                return back()->with('error', $result->getFirstError());
-            }
-        }
-
-        if (filled($validated['name'] ?? null)) {
-            $folder->update(['name' => $validated['name']]);
-        }
-
-        return back()->with('success', __('frontend.subjects.folder-saved'));
+        return $result->isSuccessfulCheck()
+            ? back()->with('success', __('frontend.subjects.folder-saved'))
+            : back()->with('error', $result->getFirstError());
     }
 
     /**
@@ -71,15 +55,10 @@ class SubjectFolderController extends Controller
      */
     public function destroy(SubjectFolder $folder): RedirectResponse
     {
-        $this->authorizeOwner($folder);
+        Gate::authorize('delete', $folder);
 
         $folder->delete();
 
         return back()->with('success', __('frontend.subjects.folder-deleted'));
-    }
-
-    private function authorizeOwner(SubjectFolder $folder): void
-    {
-        abort_unless($folder->user_id === auth()->id(), 404);
     }
 }

@@ -46,7 +46,7 @@
                 <input type="search" name="q" value="{{ $search }}" maxlength="120"
                        autocomplete="off" enterkeyhint="search"
                        placeholder="{{ __('frontend.subjects.search-placeholder') }}"
-                       class="min-w-0 flex-1 border-0 bg-transparent text-base/5 text-foreground placeholder:text-foreground-muted/70 focus:outline-none sm:text-sm">
+                       class="min-w-0 flex-1 border-0 bg-transparent text-base/5 text-foreground placeholder:text-foreground-muted focus:outline-none sm:text-sm">
                 <input type="hidden" name="filter" value="{{ $filter }}">
             </label>
 

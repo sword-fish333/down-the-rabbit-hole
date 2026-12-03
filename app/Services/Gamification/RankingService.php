@@ -108,22 +108,26 @@ class RankingService
     {
         $limit ??= (int) config('platform.ranking.per_board');
 
-        $rows = $this->ranked($board, $period)
-            ->orderByDesc('value')
-            // Ties go to whoever has been descending longest, then by id so
-            // the order is total — a board that reshuffles on reload reads
-            // as broken however correct the numbers are.
-            ->orderBy('first_at')
-            ->orderBy('xp_events.user_id')
-            ->limit($limit)
-            ->get();
-        cache()->remember(
+        // Cached as plain arrays: the cache refuses to unserialize objects
+        // (config/cache.php, `serializable_classes`), so a cached Collection of
+        // rows would come back broken.
+        $rows = Cache::remember(
             "dth:ranking:{$this->version()}:{$this->resolveBoard($board)}:{$this->resolvePeriod($period)}:{$limit}",
             (int) config('platform.ranking.cache_ttl'),
-            fn () => $rows->count(),
+            fn () => $this->ranked($board, $period)
+                ->orderByDesc('value')
+                // Ties go to whoever has been descending longest, then by id so
+                // the order is total — a board that reshuffles on reload reads
+                // as broken however correct the numbers are.
+                ->orderBy('first_at')
+                ->orderBy('xp_events.user_id')
+                ->limit($limit)
+                ->get()
+                ->map(fn (object $row) => ['user_id' => (int) $row->user_id, 'value' => (int) $row->value])
+                ->all(),
         );
 
-        return $this->withUsers($rows);
+        return $this->withUsers(collect($rows));
     }
 
     /**
@@ -213,27 +217,33 @@ class RankingService
      * skips (1, 1, 3). Two learners with identical records shown as #4 and #5
      * is a made-up difference, and everyone can see it is made up.
      *
-     * @param  Collection<int, object>  $rows
+     * @param  Collection<int, array{user_id: int, value: int}>  $rows
      * @return Collection<int, array{rank: int, value: int, user: User}>
      */
     private function withUsers(Collection $rows): Collection
     {
-        $users = User::query()->whereIn('id', $rows->pluck('user_id'))->get()->keyBy('id');
+        // Re-checked on every read, not just when the board was cached: a
+        // learner who left the boards, or was blocked, vanishes at once rather
+        // than when the cache expires — without every writer having to flush.
+        $users = User::query()
+            ->whereIn('id', $rows->pluck('user_id'))
+            ->where('ranked', true)
+            ->where('enabled', true)
+            ->get()
+            ->keyBy('id');
         $rank = 0;
         $previous = null;
 
         return $rows
-            ->filter(fn (object $row) => $users->has($row->user_id))
+            ->filter(fn (array $row) => $users->has($row['user_id']))
             ->values()
-            ->map(function (object $row, int $index) use ($users, &$rank, &$previous) {
-                $value = (int) $row->value;
-
-                if ($value !== $previous) {
+            ->map(function (array $row, int $index) use ($users, &$rank, &$previous) {
+                if ($row['value'] !== $previous) {
                     $rank = $index + 1;
-                    $previous = $value;
+                    $previous = $row['value'];
                 }
 
-                return ['rank' => $rank, 'value' => $value, 'user' => $users->get($row->user_id)];
+                return ['rank' => $rank, 'value' => $row['value'], 'user' => $users->get($row['user_id'])];
             });
     }
 

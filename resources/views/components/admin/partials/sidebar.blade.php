@@ -6,7 +6,7 @@
     {{-- Brand --}}
     <div class="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-border px-5 nav-collapsed:lg:justify-center nav-collapsed:lg:px-0">
         <x-admin.brand :href="route('admin.dashboard')"
-                       name-class="text-base font-bold tracking-tight text-foreground nav-collapsed:lg:hidden" />
+                       name-class="text-base font-bold tracking-tight text-foreground nav-collapsed:lg:sr-only" />
         <button data-sidebar-close
                 class="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground lg:hidden"
                 aria-label="{{ __('admin/frontend.nav.close-menu') }}">

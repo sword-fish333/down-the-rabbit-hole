@@ -324,13 +324,19 @@ body.is-hidden .dth-atmosphere { transition: none; }
 }
 
 /* Peripheral coordinates — quiet enough not to compete with reading. */
-.dth-coord {
-    font-family: var(--font-mono);
-    font-size: 0.66rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: color-mix(in oklch, var(--color-foreground-muted) 65%, transparent);
-    font-variant-numeric: tabular-nums;
+/* Layered, unlike most of this file: a utility on the same element (text-primary
+   on "You", a link colour) must win, and unlayered CSS beats every layer. The
+   colour is the muted token at full strength — at 0.66rem, any fade drops it
+   under WCAG AA. Size, case and tracking carry the hierarchy instead. */
+@layer components {
+    .dth-coord {
+        font-family: var(--font-mono);
+        font-size: 0.66rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--color-foreground-muted);
+        font-variant-numeric: tabular-nums;
+    }
 }
 
 /* =============================================================================
@@ -779,17 +785,25 @@ body.is-rail-open { overflow: hidden; }
     transition: background-color var(--motion-feedback) var(--ease-snap),
                 box-shadow var(--motion-feedback) var(--ease-snap);
 }
-.dth-tree-row:hover { background: color-mix(in oklch, var(--color-surface-muted) 70%, transparent); }
+/* A folder row's actions are its siblings, not its children (see the tree
+   partial), so each state below is also keyed off them: hovering the actions
+   keeps their row lit, and a drop aimed at them marks the row it lands in. */
+.dth-tree-row:hover,
+[data-tree-node]:has(> .dth-row-actions:hover) > details > .dth-tree-row {
+    background: color-mix(in oklch, var(--color-surface-muted) 70%, transparent);
+}
 
 .dth-tree-row.is-dragging { opacity: 0.4; }
-.dth-tree-row.is-drop-target {
+.dth-tree-row.is-drop-target,
+[data-tree-node]:has(> .dth-row-actions.is-drop-target) > details > .dth-tree-row {
     background: color-mix(in oklch, var(--color-primary) 12%, transparent);
     box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--color-wave-500) 55%, transparent);
 }
 
 /* Row actions: quiet for a mouse, always there for everyone else. */
 .dth-row-actions { opacity: 0; transition: opacity var(--motion-feedback) var(--ease-out); }
-.dth-tree-row:hover .dth-row-actions,
+[data-tree-node]:has(> details > .dth-tree-row:hover) > .dth-row-actions,
+.dth-row-actions:hover,
 .dth-row-actions:focus-within { opacity: 1; }
 @media (hover: none) {
     .dth-row-actions { opacity: 0.7; }
@@ -822,11 +836,13 @@ body.is-rail-open { overflow: hidden; }
 .dth-board-row[data-podium='2'] { box-shadow: inset 2px 0 0 color-mix(in oklch, var(--color-primary) 70%, transparent); }
 
 /* Your own row, wherever it lands. Reading a board is looking for this line. */
+/* A light wash: the chips inside the row add their own tint on top, and the two
+   together must still leave their text AA. The inset bar carries the signal. */
 .dth-board-row.is-you {
-    background: color-mix(in oklch, var(--color-primary) 9%, transparent);
+    background: color-mix(in oklch, var(--color-primary) 6%, transparent);
     box-shadow: inset 2px 0 0 var(--color-primary);
 }
-.dth-board-row.is-you:hover { background: color-mix(in oklch, var(--color-primary) 13%, transparent); }
+.dth-board-row.is-you:hover { background: color-mix(in oklch, var(--color-primary) 9%, transparent); }
 
 /* The row IS the link: the anchor is stretched over its cell so the hit target
    is the whole line on a phone, without nesting anything interactive inside it. */

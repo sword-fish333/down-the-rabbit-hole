@@ -78,7 +78,7 @@
              aria-labelledby="dth-sidebar-heading">
             @if ($folderView)
                 @if ($tree['folders']->isEmpty() && $tree['unfiled']->isEmpty())
-                    <p class="px-2 py-3 text-xs leading-relaxed text-foreground-muted/80">
+                    <p class="px-2 py-3 text-xs leading-relaxed text-foreground-muted">
                         {{ __('frontend.sidebar.empty') }}
                     </p>
                 @else
@@ -89,7 +89,7 @@
                     ])
                 @endif
             @elseif ($recents->isEmpty())
-                <p class="px-2 py-3 text-xs leading-relaxed text-foreground-muted/80">
+                <p class="px-2 py-3 text-xs leading-relaxed text-foreground-muted">
                     {{ __('frontend.sidebar.empty') }}
                 </p>
             @else

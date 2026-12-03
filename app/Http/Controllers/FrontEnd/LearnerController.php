@@ -38,13 +38,7 @@ class LearnerController extends Controller
             'record' => $this->records->for($user),
             'deepestDive' => $this->records->deepestDive($user),
             'standings' => $this->rankings->standings($user),
-            // Already public by their own hand — nothing new is exposed here.
-            'shared' => $user->conversations()
-                ->whereNotNull('share_token')
-                ->deepestFirst()
-                ->latest('shared_at')
-                ->limit(6)
-                ->get(),
+            'shared' => $this->records->published($user),
         ]);
     }
 }

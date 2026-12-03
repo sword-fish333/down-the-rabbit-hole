@@ -43,10 +43,27 @@ class SubjectLibraryService
      */
     public function recent(?int $userId): Collection
     {
-        return $this->query($userId)
+        // One lean query: the rail draws a depth, a title and a status, and it
+        // is on every app screen — the library rows' eager loads are not for it.
+        return Conversation::query()
+            ->ownedBy($userId)
+            ->select(['id', 'subject', 'title', 'current_depth', 'status', 'updated_at'])
             ->latest('updated_at')
             ->limit((int) config('platform.subjects.sidebar_limit'))
             ->get();
+    }
+
+    /**
+     * A subject published read-only, found by the capability in its link. Only
+     * the owner's name columns are loaded: a shared page shows who descended,
+     * never how to reach them.
+     */
+    public function shared(string $token): Conversation
+    {
+        return Conversation::query()
+            ->where('share_token', $token)
+            ->with(['user:id,first_name,last_name,name', 'learningMode', 'sources'])
+            ->firstOrFail();
     }
 
     /**
@@ -70,7 +87,9 @@ class SubjectLibraryService
     {
         return Conversation::query()
             ->ownedBy($userId)
-            ->with(['learningMode:id,name,icon', 'folder:id,name', 'sources:id,conversation_id,site,title'])
+            // Everything a row needs except a source's extracted text, which can
+            // run to thousands of words and is prompt input, never display.
+            ->with(['learningMode', 'folder:id,name', 'sources:id,conversation_id,url,site,title,words'])
             ->withCount(['concepts as mastered_count' => fn ($query) => $query->where('state', 'mastered')]);
     }
 }

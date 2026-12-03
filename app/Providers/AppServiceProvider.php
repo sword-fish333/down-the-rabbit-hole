@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Contracts\LlmClient;
+use App\Models\User;
 use App\Services\Chat\SubjectFolderService;
 use App\Services\Chat\SubjectLibraryService;
 use App\Services\Llm\AnthropicClient;
@@ -14,7 +15,10 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View as ViewInstance;
+use Laravel\Sanctum\PersonalAccessToken;
+use Laravel\Sanctum\Sanctum;
 use Opcodes\LogViewer\Facades\LogViewer;
 
 class AppServiceProvider extends ServiceProvider
@@ -40,6 +44,7 @@ class AppServiceProvider extends ServiceProvider
             return isMainAdmin();
         });
         $this->configureRateLimiters();
+        $this->configureAuthentication();
         $this->composeSidebar();
 
         // LayerCompleted -> AwardLayerRewards is auto-discovered from app/Listeners
@@ -89,5 +94,30 @@ class AppServiceProvider extends ServiceProvider
         // and with a URL in the composer it also costs an outbound fetch.
         RateLimiter::for('descend', fn (Request $request) => Limit::perMinute(10)
             ->by($request->user()?->id ?: $request->ip()));
+
+        // Every API request, on top of the per-action limits above. Keyed by
+        // learner once a bearer token has resolved one, by address before.
+        RateLimiter::for('api', fn (Request $request) => Limit::perMinute(60)
+            ->by($request->user()?->id ?: $request->ip()));
+    }
+
+    /**
+     * One password policy for every form that sets a password, on the web and
+     * the API alike — and API tokens that only ever open the door for an
+     * enabled learner.
+     */
+    private function configureAuthentication(): void
+    {
+        Password::defaults(fn () => Password::min(8)->letters()->numbers());
+
+        // Checked on every request, so blocking a learner in the admin closes
+        // the app on their next call — there is no revoke step to forget.
+        // Learners are the API's only audience; a token belonging to anything
+        // else is refused here, at the boundary.
+        Sanctum::authenticateAccessTokensUsing(
+            fn (PersonalAccessToken $token, bool $isValid): bool => $isValid
+                && $token->tokenable instanceof User
+                && $token->tokenable->isEnabled(),
+        );
     }
 }

@@ -31,7 +31,7 @@
         </ul>
     </div>
 
-    <p class="relative text-xs text-foreground-muted/60">
+    <p class="relative text-xs text-foreground-muted">
         &copy; {{ date('Y') }} {{ config('app.name') }}. {{ __('frontend.footer.rights') }}
     </p>
 </aside>

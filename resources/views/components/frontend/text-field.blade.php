@@ -55,7 +55,7 @@
             @if ($hasError) aria-invalid="true" @endif
             placeholder="{{ $placeholder }}"
             {{ $attributes->class([
-                'block w-full rounded-xl border bg-surface/70 py-2.5 text-foreground shadow-sm backdrop-blur-md transition duration-(--motion-feedback) ease-(--ease-snap) placeholder:text-foreground-muted/55 focus:outline-none focus:ring-2',
+                'block w-full rounded-xl border bg-surface/70 py-2.5 text-foreground shadow-sm backdrop-blur-md transition duration-(--motion-feedback) ease-(--ease-snap) placeholder:text-foreground-muted focus:outline-none focus:ring-2',
                 'border-danger/60 focus:border-danger focus:ring-danger/30' => $hasError,
                 'border-border-strong focus:border-primary/60 focus:ring-ring/40' => ! $hasError,
                 'pl-11' => $icon,
@@ -68,7 +68,7 @@
     </div>
 
     @if ($showHint)
-        <p id="{{ $name }}-hint" class="mt-1.5 text-xs text-foreground-muted/80">{{ $hint }}</p>
+        <p id="{{ $name }}-hint" class="mt-1.5 text-xs text-foreground-muted">{{ $hint }}</p>
     @endif
 
     @error($name)

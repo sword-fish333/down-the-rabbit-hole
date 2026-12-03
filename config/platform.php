@@ -48,6 +48,40 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | The first admin
+    |--------------------------------------------------------------------------
+    |
+    | Read by AdminSeeder only. There is no default password: the seeder
+    | refuses to run without one, so no environment starts with a credential
+    | that is written down in this repository.
+    |
+    */
+
+    'admin' => [
+        'email' => env('ADMIN_EMAIL', 'master@admin.com'),
+        'password' => env('ADMIN_PASSWORD'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | API — our own apps
+    |--------------------------------------------------------------------------
+    |
+    | Every /api/v1 request carries this shared secret in the `Dth-Token`
+    | header (VerifyApiToken). It says the call comes from one of our apps;
+    | which learner is calling is the Sanctum bearer token's job.
+    |
+    | Empty means the API is switched off, not open — the middleware answers
+    | 503 until a secret is set. Generate one with `openssl rand -hex 32`.
+    |
+    */
+
+    'api' => [
+        'token' => env('API_DTH_TOKEN'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Chat — the descent
     |--------------------------------------------------------------------------
     |

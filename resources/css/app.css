@@ -48,8 +48,8 @@
     --color-wave-400: oklch(0.800 0.110 205);
     --color-wave-500: oklch(0.760 0.130 205); /* the cyan glow — dark-mode primary */
     --color-wave-600: oklch(0.660 0.130 207);
-    --color-wave-700: oklch(0.560 0.120 210); /* light-mode primary (AA on light bg) */
-    --color-wave-800: oklch(0.470 0.100 213);
+    --color-wave-700: oklch(0.560 0.120 210); /* light-mode focus ring */
+    --color-wave-800: oklch(0.470 0.100 213); /* light-mode primary (AA on light bg and its tints) */
     --color-wave-900: oklch(0.390 0.080 216);
     --color-wave-950: oklch(0.280 0.058 220);
 
@@ -74,8 +74,8 @@
     --color-sand-400: oklch(0.810 0.120 69);
     --color-sand-500: oklch(0.785 0.140 66); /* dark-mode accent — candlelight */
     --color-sand-600: oklch(0.700 0.140 64);
-    --color-sand-700: oklch(0.600 0.130 62); /* light-mode accent (AA) */
-    --color-sand-800: oklch(0.500 0.108 61);
+    --color-sand-700: oklch(0.600 0.130 62);
+    --color-sand-800: oklch(0.500 0.108 61); /* light-mode accent (AA on its tint) */
     --color-sand-900: oklch(0.420 0.088 62);
     --color-sand-950: oklch(0.300 0.062 64);
 
@@ -113,8 +113,8 @@
     --color-sea-400: oklch(0.790 0.145 158);
     --color-sea-500: oklch(0.745 0.165 158); /* dark-mode success — Cheshire glow */
     --color-sea-600: oklch(0.640 0.150 159);
-    --color-sea-700: oklch(0.545 0.128 160); /* light-mode success (AA) */
-    --color-sea-800: oklch(0.460 0.105 161);
+    --color-sea-700: oklch(0.545 0.128 160);
+    --color-sea-800: oklch(0.460 0.105 161); /* light-mode success (AA on its tint) */
     --color-sea-900: oklch(0.390 0.085 162);
     --color-sea-950: oklch(0.285 0.062 164);
 
@@ -173,19 +173,19 @@
     --surface:            oklch(0.992 0.004 230);  /* near-white, faint cool cast */
     --surface-muted:      oklch(0.935 0.010 228);  /* muted cool grey */
     --foreground:         oklch(0.235 0.020 248);  /* deep prussian ink */
-    --foreground-muted:   oklch(0.470 0.016 246);  /* ≥4.5:1 on surfaces — WCAG AA */
+    --foreground-muted:   oklch(0.430 0.016 246);  /* ≥4.5:1 on surfaces and on the tinted cards — WCAG AA */
     --border:             oklch(0.890 0.010 240);
     --border-strong:      oklch(0.820 0.012 242);
     --ring:               var(--color-wave-700);
 
-    --primary:            oklch(0.520 0.120 215);  /* cyan, AA for links/text on light */
+    --primary:            var(--color-wave-800);   /* cyan — AA as text on light, and on its own /8–/12 tints */
     --primary-foreground: oklch(0.992 0.004 230);
-    --accent:             var(--color-sand-700);   /* tungsten amber */
+    --accent:             var(--color-sand-800);   /* tungsten amber — AA as text on its own tint */
     --accent-foreground:  oklch(0.235 0.020 248);
     --muted:              oklch(0.935 0.010 228);
-    --muted-foreground:   oklch(0.470 0.016 246);
+    --muted-foreground:   oklch(0.430 0.016 246);
 
-    --success:            var(--color-sea-700);
+    --success:            var(--color-sea-800);   /* AA as text on its own tint */
     --success-foreground: oklch(0.992 0.004 230);
     --warning:            oklch(0.760 0.130 78);   /* sodium-vapour street-lamp */
     --warning-foreground: oklch(0.235 0.020 248);

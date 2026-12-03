@@ -8,10 +8,44 @@
 
 <ul class="space-y-px" @if ($depth === 0) data-tree-level="0" @endif>
     @foreach ($folders as $folder)
-        <li data-tree-node data-node-type="folder" data-node-id="{{ $folder->id }}"
+        <li class="relative" data-tree-node data-node-type="folder" data-node-id="{{ $folder->id }}"
             data-name="{{ Str::lower($folder->name) }}">
+            {{-- The row's actions sit outside the <summary> on purpose: a summary is
+                 one button to assistive tech, so a control inside it cannot be
+                 reached on its own. Placed before <details> so keyboard order stays
+                 with the row even when the folder is open, laid over the row's
+                 right edge, and named with their folder because they no longer
+                 follow its name. Still a drop target for the folder they belong to.
+                 Revealed on hover, and permanently present for keyboard and touch. --}}
+            <span class="dth-row-actions absolute right-2 top-1 z-10 flex items-center gap-0.5" data-drop-folder="{{ $folder->id }}">
+                <button type="button" data-new-subfolder="{{ $folder->id }}" data-folder-name="{{ $folder->name }}"
+                        title="{{ __('frontend.subjects.new-subfolder') }}"
+                        class="grid h-7 w-7 place-items-center rounded-md text-foreground-muted transition hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                    <span class="material-symbols-outlined text-[1rem]" aria-hidden="true">create_new_folder</span>
+                    <span class="sr-only">{{ __('frontend.subjects.new-subfolder-in', ['name' => $folder->name]) }}</span>
+                </button>
+
+                <button type="button" data-rename-folder="{{ $folder->id }}"
+                        title="{{ __('frontend.subjects.rename') }}"
+                        class="grid h-7 w-7 place-items-center rounded-md text-foreground-muted transition hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                    <span class="material-symbols-outlined text-[1rem]" aria-hidden="true">edit</span>
+                    <span class="sr-only">{{ __('frontend.subjects.rename-folder', ['name' => $folder->name]) }}</span>
+                </button>
+
+                <form method="POST" action="{{ route('subjects.folders.destroy', $folder) }}" class="contents">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" data-confirm-delete
+                            title="{{ __('frontend.subjects.delete-folder') }}"
+                            class="grid h-7 w-7 place-items-center rounded-md text-foreground-muted transition hover:bg-danger/10 hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                        <span class="material-symbols-outlined text-[1rem]" aria-hidden="true">delete</span>
+                        <span class="sr-only">{{ __('frontend.subjects.delete-named-folder', ['name' => $folder->name]) }}</span>
+                    </button>
+                </form>
+            </span>
+
             <details class="group/folder" data-folder-details data-folder-id="{{ $folder->id }}">
-                <summary class="dth-tree-row group/row flex cursor-pointer list-none items-center gap-2 rounded-lg py-2 pr-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                <summary class="dth-tree-row group/row flex cursor-pointer list-none items-center gap-2 rounded-lg py-2 pr-24 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                          style="padding-left: {{ 0.5 + $depth * 0.85 }}rem"
                          draggable="true"
                          data-drag-type="folder" data-drag-id="{{ $folder->id }}"
@@ -25,36 +59,6 @@
                     @if ($folder->conversations->isNotEmpty())
                         <span class="dth-coord shrink-0">{{ $folder->conversations->count() }}</span>
                     @endif
-
-                    {{-- Row actions. Revealed on hover, and permanently present
-                         for keyboard and touch — a hidden-until-hover control
-                         that can't be reached any other way is not a control. --}}
-                    <span class="dth-row-actions flex shrink-0 items-center gap-0.5">
-                        <button type="button" data-new-subfolder="{{ $folder->id }}" data-folder-name="{{ $folder->name }}"
-                                title="{{ __('frontend.subjects.new-subfolder') }}"
-                                class="grid h-7 w-7 place-items-center rounded-md text-foreground-muted transition hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                            <span class="material-symbols-outlined text-[1rem]" aria-hidden="true">create_new_folder</span>
-                            <span class="sr-only">{{ __('frontend.subjects.new-subfolder') }}</span>
-                        </button>
-
-                        <button type="button" data-rename-folder="{{ $folder->id }}"
-                                title="{{ __('frontend.subjects.rename') }}"
-                                class="grid h-7 w-7 place-items-center rounded-md text-foreground-muted transition hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                            <span class="material-symbols-outlined text-[1rem]" aria-hidden="true">edit</span>
-                            <span class="sr-only">{{ __('frontend.subjects.rename') }}</span>
-                        </button>
-
-                        <form method="POST" action="{{ route('subjects.folders.destroy', $folder) }}" class="contents">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" data-confirm-delete
-                                    title="{{ __('frontend.subjects.delete-folder') }}"
-                                    class="grid h-7 w-7 place-items-center rounded-md text-foreground-muted transition hover:bg-danger/10 hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                                <span class="material-symbols-outlined text-[1rem]" aria-hidden="true">delete</span>
-                                <span class="sr-only">{{ __('frontend.subjects.delete-folder') }}</span>
-                            </button>
-                        </form>
-                    </span>
                 </summary>
 
                 {{-- Rename, in place. Hidden until asked for; a plain form either way. --}}

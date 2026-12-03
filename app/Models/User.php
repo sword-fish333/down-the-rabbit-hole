@@ -13,6 +13,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Laravel\Sanctum\HasApiTokens;
 
 #[Fillable([
     'first_name',
@@ -35,7 +36,7 @@ use Illuminate\Support\Str;
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable;
 
     const array LOGIN_METHODS = ['auth', 'sanctum', 'google', 'facebook'];
 
@@ -132,6 +133,10 @@ class User extends Authenticatable implements MustVerifyEmail
                 $user->name = trim(implode(' ', array_filter([$user->first_name, $user->last_name])));
             }
         });
+
+        // Everything else a learner owns leaves with them through a foreign key;
+        // API tokens are polymorphic and have none.
+        static::deleting(fn (self $user) => $user->tokens()->delete());
     }
 
     /**

@@ -35,8 +35,6 @@ return [
         ],
     ],
     'google' => [
-        'places_api_key' => env('GOOGLE_API_KEY'),
-        'address_api_key' => env('GOOGLE_ADDRESS_API_KEY'),
         'client_id' => env('GOOGLE_ID'),
         'client_secret' => env('GOOGLE_SECRET'),
         'redirect' => env('GOOGLE_REDIRECT'),

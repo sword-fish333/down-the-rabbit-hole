@@ -134,6 +134,25 @@ class SubjectLibraryTest extends TestCase
             ->assertDontSee('Newer');
     }
 
+    /** Without JavaScript the "next page" link is the pager, so it must keep the search and the filter. */
+    public function test_the_next_page_link_keeps_the_search_and_the_filter(): void
+    {
+        config(['platform.subjects.per_page' => 1]);
+
+        $this->subject(['subject' => 'Stoicism one']);
+        $this->subject(['subject' => 'Stoicism two']);
+
+        $page = $this->actingAs($this->user)
+            ->get(route('subjects.index', ['q' => 'Stoicism', 'filter' => Conversation::FILTER_ACTIVE]))
+            ->assertOk();
+
+        preg_match('/href="([^"]+)"\s+data-rows-next/', $page->getContent(), $matches);
+        $next = html_entity_decode($matches[1] ?? '');
+
+        $this->assertStringContainsString('q=Stoicism', $next);
+        $this->assertStringContainsString('filter='.Conversation::FILTER_ACTIVE, $next);
+    }
+
     /* --- Removing several -------------------------------------------------- */
 
     public function test_bulk_delete_removes_only_the_learners_own_subjects(): void

@@ -3,17 +3,20 @@
 namespace App\Http\Controllers\FrontEnd;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\LoginRequest;
+use App\Http\Requests\RegisterRequest;
+use App\Models\User;
 use App\Services\FrontEnd\AuthService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 use Laravel\Socialite\Facades\Socialite;
 
 /**
- * Web-guard (learner) auth: register, login, logout. Thin — the rules live in
- * App\Services\FrontEnd\AuthService. Mirrors the admin AuthController shape.
+ * Web-guard (learner) auth: register, login, logout. Thin — AuthService decides
+ * who the learner is; this controller turns that into a session. Mirrors the
+ * admin AuthController shape.
  */
 class AuthController extends Controller
 {
@@ -28,19 +31,11 @@ class AuthController extends Controller
         return view('frontend.auth.register');
     }
 
-    public function register(Request $request): RedirectResponse
+    public function register(RegisterRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'first_name' => 'required|string|min:2|max:60',
-            'last_name' => 'nullable|string|max:60',
-            'email' => 'required|email|max:255|unique:users,email',
-            'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
-        ]);
+        $registered = $this->authService->register($request->validated(), $this->guestSubjectIds($request));
 
-        $this->authService->register($validated, $this->guestSubjectIds($request));
-
-        $request->session()->forget(ChatController::GUEST_KEY);
-        $request->session()->regenerate();
+        $this->startSession($request, $registered->getValidatedItem('user'));
 
         return redirect()->intended(route('subjects.index'))->with('success', __('frontend.auth.welcome'));
     }
@@ -54,17 +49,11 @@ class AuthController extends Controller
         return view('frontend.auth.login');
     }
 
-    public function login(Request $request): RedirectResponse
+    public function login(LoginRequest $request): RedirectResponse
     {
-        $credentials = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required|string',
-        ]);
-
         $result = $this->authService->attemptLogin(
-            $credentials['email'],
-            $credentials['password'],
-            $request->boolean('remember'),
+            $request->validated('email'),
+            $request->validated('password'),
             $this->guestSubjectIds($request),
         );
 
@@ -75,8 +64,7 @@ class AuthController extends Controller
             return back()->withErrors(['email' => $result->getFirstError()])->withInput($request->except('password'));
         }
 
-        $request->session()->forget(ChatController::GUEST_KEY);
-        $request->session()->regenerate();
+        $this->startSession($request, $result->getValidatedItem('user'), $request->boolean('remember'));
 
         return redirect()->intended(route('subjects.index'))->with('success', __('frontend.auth.welcome-back'));
     }
@@ -108,8 +96,7 @@ class AuthController extends Controller
             return redirect()->route('login')->with('error', $result->getFirstError());
         }
 
-        $request->session()->forget(ChatController::GUEST_KEY);
-        $request->session()->regenerate();
+        $this->startSession($request, $result->getValidatedItem('user'));
 
         return redirect()->intended(route('subjects.index'))->with('success', __('frontend.auth.welcome'));
     }
@@ -121,6 +108,19 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('home')->with('success', __('frontend.auth.signed-out'));
+    }
+
+    /**
+     * Sign the learner into this browser. Their guest subjects were claimed by
+     * the service, so the session stops tracking them, and the session id is
+     * renewed so one issued before sign-in cannot be replayed after it.
+     */
+    private function startSession(Request $request, User $user, bool $remember = false): void
+    {
+        Auth::guard('web')->login($user, $remember);
+
+        $request->session()->forget(ChatController::GUEST_KEY);
+        $request->session()->regenerate();
     }
 
     /**

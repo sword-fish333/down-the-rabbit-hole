@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\FrontEnd;
 
 use App\Http\Controllers\Controller;
-use App\Jobs\SendEmailVerificationEmail;
 use App\Models\User;
+use App\Services\FrontEnd\AuthService;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -47,16 +47,10 @@ class EmailVerificationController extends Controller
         return redirect()->route('subjects.index')->with('success', __('frontend.auth.verify-done'));
     }
 
-    public function resend(Request $request): RedirectResponse
+    public function resend(Request $request, AuthService $auth): RedirectResponse
     {
-        $user = $request->user();
-
-        if ($user->hasVerifiedEmail()) {
-            return back()->with('success', __('frontend.auth.verify-already'));
-        }
-
-        SendEmailVerificationEmail::dispatch($user->id, app()->getLocale());
-
-        return back()->with('success', __('frontend.auth.verify-sent'));
+        return back()->with('success', $auth->resendVerification($request->user())
+            ? __('frontend.auth.verify-sent')
+            : __('frontend.auth.verify-already'));
     }
 }

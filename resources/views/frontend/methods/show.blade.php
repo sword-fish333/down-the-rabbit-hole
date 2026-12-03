@@ -70,7 +70,7 @@
                 @endforeach
             </ul>
 
-            <p class="mt-5 border-t border-border/50 pt-4 text-xs leading-relaxed text-foreground-muted/80">
+            <p class="mt-5 border-t border-border/50 pt-4 text-xs leading-relaxed text-foreground-muted">
                 {{ __('frontend.methods.references-note') }}
             </p>
         </section>

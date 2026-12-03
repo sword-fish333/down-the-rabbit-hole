@@ -26,7 +26,7 @@
 
                 <ul class="mt-5 space-y-1.5">
                     @foreach (['no-feed', 'no-streak-guilt', 'depth-not-time'] as $promise)
-                        <li class="flex items-start gap-2 text-xs text-foreground-muted/85">
+                        <li class="flex items-start gap-2 text-xs text-foreground-muted">
                             <span class="material-symbols-outlined mt-px text-[0.95rem] text-success" aria-hidden="true">check_small</span>
                             {{ __('frontend.footer.promises.'.$promise) }}
                         </li>
@@ -80,7 +80,7 @@
                 <ol class="space-y-2.5 text-sm text-foreground-muted">
                     @foreach (['name', 'prove', 'descend'] as $index => $step)
                         <li class="flex items-start gap-2.5">
-                            <span class="mt-0.5 font-mono text-xs text-primary/80" aria-hidden="true">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</span>
+                            <span class="mt-0.5 font-mono text-xs text-primary" aria-hidden="true">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</span>
                             {{ __('frontend.footer.steps.'.$step) }}
                         </li>
                     @endforeach
@@ -89,7 +89,7 @@
         </div>
 
         <div class="mt-10 flex flex-col items-start justify-between gap-3 border-t border-border/60 pt-6 sm:flex-row sm:items-center">
-            <p class="text-xs text-foreground-muted/70">
+            <p class="text-xs text-foreground-muted">
                 &copy; {{ date('Y') }} {{ config('app.name') }}. {{ __('frontend.footer.rights') }}
             </p>
             <div class="flex items-center gap-4">

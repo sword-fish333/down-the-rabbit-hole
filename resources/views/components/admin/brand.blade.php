@@ -13,7 +13,7 @@
 
 <{{ $tag }} @if ($href) href="{{ $href }}" @endif {{ $attributes->class('flex items-center gap-2.5') }}>
     <img src="{{ loadFiles('images/logos/main_logo.png') }}"
-         alt="{{ config('app.name') }}"
+         alt="{{ $showName ? '' : config('app.name') }}"
          width="36" height="36"
          class="{{ $logoClass }} shrink-0 rounded-xl object-contain">
     @if ($showName)

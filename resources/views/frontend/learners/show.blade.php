@@ -53,10 +53,10 @@
                         <span class="material-symbols-outlined text-[0.95rem] text-primary" aria-hidden="true">bolt</span>
                         {{ __('frontend.profile.xp', ['xp' => number_format($record['xp'])]) }}
                     </span>
-                    @if ($streak && $streak->current_count > 0)
+                    @if ($streak?->currentDays())
                         <span class="inline-flex items-center gap-1.5">
                             <span class="material-symbols-outlined text-[0.95rem] text-accent" aria-hidden="true">local_fire_department</span>
-                            {{ trans_choice('frontend.navbar.descent-days', $streak->current_count, ['count' => $streak->current_count]) }}
+                            {{ trans_choice('frontend.navbar.descent-days', $streak->currentDays(), ['count' => $streak->currentDays()]) }}
                         </span>
                     @endif
                     <span class="inline-flex items-center gap-1.5">

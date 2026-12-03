@@ -76,7 +76,7 @@
                 @endunless
 
                 <time datetime="{{ $subject->updated_at->toIso8601String() }}"
-                      class="w-24 shrink-0 text-right text-foreground-muted/80">{{ $subject->updated_at->diffForHumans(short: true) }}</time>
+                      class="shrink-0 text-foreground-muted sm:w-24 sm:text-right">{{ $subject->updated_at->diffForHumans(short: true) }}</time>
             </span>
         </a>
     </li>

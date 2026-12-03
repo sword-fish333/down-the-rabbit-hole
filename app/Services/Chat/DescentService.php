@@ -137,6 +137,18 @@ class DescentService
     }
 
     /**
+     * Switch how the *next* layer opens — taught, or asked cold — and make it
+     * the learner's default for their next subject too. The layers already
+     * behind them are untouched either way.
+     */
+    public function switchApproach(Conversation $conversation, ?User $user, string $approach): void
+    {
+        $conversation->update(['approach' => $approach]);
+
+        $this->remember($user, $approach);
+    }
+
+    /**
      * Which kind of turn opens the layer the learner is standing on.
      *
      * Derived from state rather than passed in, so there is exactly one rule and
@@ -317,7 +329,39 @@ class DescentService
         return $depth >= (int) config('platform.chat.deep_threshold') ? $models['deep'] : $models['mid'];
     }
 
-    public function dailyLimitReached(?User $user, string $guestKey): bool
+    /**
+     * Whether one more turn may be spent on this subject now: not once it has
+     * surfaced, and not past today's allowance. Who may open the subject at all
+     * is the caller's to settle first — a session and a token answer that
+     * differently.
+     *
+     * A guest is counted by the key their session gives them; a learner by
+     * their account, so the API, which only ever has learners, passes none.
+     */
+    public function turnAllowed(Conversation $conversation, ?User $user, ?string $guestKey = null): ValidationService
+    {
+        if ($conversation->isSurfaced()) {
+            return $this->errorEncountered(__('frontend.chat.already-surfaced'), 409);
+        }
+
+        if ($this->dailyLimitReached($user, $guestKey)) {
+            return $this->errorEncountered(__('frontend.chat.daily-limit'), 429);
+        }
+
+        return $this->successfulCheck();
+    }
+
+    /** The turn rules, plus a checkpoint actually open to be answered. */
+    public function proofAllowed(Conversation $conversation, ?User $user, ?string $guestKey = null): ValidationService
+    {
+        if (! $conversation->isCheckpointPending()) {
+            return $this->errorEncountered(__('frontend.chat.no-checkpoint'), 409);
+        }
+
+        return $this->turnAllowed($conversation, $user, $guestKey);
+    }
+
+    public function dailyLimitReached(?User $user, ?string $guestKey = null): bool
     {
         [$cacheKey, $limit] = $this->limitFor($user, $guestKey);
 
@@ -327,7 +371,7 @@ class DescentService
     /**
      * Count one assistant turn against today's quota (auto-expires at midnight).
      */
-    public function recordTurn(?User $user, string $guestKey): void
+    public function recordTurn(?User $user, ?string $guestKey = null): void
     {
         [$cacheKey] = $this->limitFor($user, $guestKey);
 
@@ -551,7 +595,7 @@ class DescentService
     /**
      * @return array{0: string, 1: int}
      */
-    private function limitFor(?User $user, string $guestKey): array
+    private function limitFor(?User $user, ?string $guestKey): array
     {
         $today = now()->toDateString();
 
